@@ -1,0 +1,1260 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdfauthor={},
+  pdftitle={},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\Imm}{\operatorname{Im}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dotH}{\dot{H}^1(\R^3)}
+
+\title{\textbf{Persistence of the Radial-Orbit Instability of Generalized Polytropes All the Way to Isotropy: Well-Posedness Dichotomy, Sharp $s \downarrow 0$ Asymptotics, and Validated Computer-Assisted Proof}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We completely resolve the linear stability problem for the Fridman--Polyachenko / H\'enon family of radially anisotropic generalized polytropes $f_0(x,v) = C(s) L^{-s}(-E)_+$ ($q=1$, $0 < s < 1$) of the three-dimensional gravitational Vlasov--Poisson system.
+First, we establish a sharp functional-space dichotomy across the weighted Hilbert scale $Y_a = L^2(\Omega, W^{-1} L^a \dd x\dd v)$, $W = |\partial_E f_0|$: for $0 \le a \le s$---in particular in the unweighted Antonov space $X = Y_0$---no non-zero exponentially growing mode exists for any $s \in (0,1)$, even in the distributional sense; by contrast, for $s < a < 2-s$ the linearized Vlasov--Poisson operator generates a strongly continuous group $G_a(t)$ whose unstable point spectrum is rigorously equivalent to both distributional $L^1(\Omega)$ eigenmodes with $U_g \in \dotH$ and zeros with $\Ree \lambda > 0$ of the exact action-angle dispersion relation $1 \in \sigma(K_{s,\ell}(\lambda))$.
+Second, on this canonical well-posed scale $Y_a$ ($s < a < 2-s$) and equivalently for the exact dispersion relation, we prove that the radial-orbit instability persists all the way to isotropy: for every $s \in (0,1)$, the $\ell=2$ sector possesses infinitely many real growing modes $\lambda_n(s) \downarrow 0$, and smooth compactly supported perturbations $g_0 \in C_c^\infty(\Omega) \subset X \cap Y_a$ generate exponentially growing gravitational fields under $G_a(t)$.
+Third, via a self-contained, zero-dependency, strictly outward-rounded interval-arithmetic verification script (\texttt{check.py}), we certify explicit $\ell=2$ growing modes at $s = 2/3, 1/3, 0.15, 0.10, 0.05$.
+Fourth, we prove the sharp $s \downarrow 0$ exponential law $\gamma_{\mathrm{real}}(s) = \gamma_{\theta_0}(s) = \exp(-(c_* + o(1))/s)$ along the real axis and in every proper sector $|\arg\lambda| \le \theta_0 < \pi/2$ across all harmonic degrees $\ell \ge 0$, together with unconditional low-frequency complex exclusion in $\ell=2$ across the entire open right half-plane $\Ree \lambda > 0$.
+Finally, we machine-certify that $\ell=2$ uniquely maximizes the variational constant $\Lambda_\ell$ ($\Lambda_2 \ge 4.129276 > 3.792720 \ge \Lambda_4 > 2.655028 \ge \Lambda_{\ge 6}$), enclose $\Lambda_2 \in [4.129276, 5.870663]$ and $c_* = \ln(1 + 1/\Lambda_2) \in [0.157293, 0.216862]$, and rigorously separate the exact exponent $c_*$ from the slow-mode approximation $c_*^{\mathrm{slow}} \in [0.221894, 0.252777]$ ($c_*^{\mathrm{slow}} > c_*$ by at least $2.32\%$).
+\end{abstract}
+
+\tableofcontents
+
+% ==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ==============================================================================
+
+\subsection{The Generalized Polytrope Model and Open Problem}
+
+In units $4\pi G = 1$, consider the three-dimensional gravitational Vlasov--Poisson system
+\begin{equation}
+  \partial_t f + v\cdot\nabla_x f - \nabla U_f \cdot \nabla_v f = 0,
+  \qquad \Delta U_f = \rho_f := \int_{\R^3} f(t,x,v)\dd v,
+  \qquad \lim_{|x|\to\infty} U_f(t,x) = \text{const}.
+\end{equation}
+For fixed polytropic index $q = 1$ and anisotropy parameter $s \in (0,1)$, the Fridman--Polyachenko / H\'enon generalized polytrope steady state is defined by
+\begin{equation}\label{eq:f0}
+  f_0(x,v) = C(s)\, L^{-s}(-E)_+,
+  \qquad E := \frac{|v|^2}{2} + U_0(|x|),
+  \qquad L := |x \times v|,
+\end{equation}
+where $U_0(r) = -\Psi_s(r)$ is shifted so that $\Psi_s(0) = 1$ and $U_0(R_s) = -\Psi_s(R_s) = 0$ at the first positive zero $R_s$ of $\Psi_s$, and the normalization constant $C(s) > 0$ is fixed so that $\rho_0(r) = \int f_0(x,v)\dd v = r^{-s}\Psi_s(r)^{(5-s)/2}$.
+Then $\Psi_s$ solves the generalized Lane--Emden equation
+\begin{equation}\label{eq:lane-emden}
+  \Psi_s''(r) + \frac{2}{r}\Psi_s'(r) = -r^{-s}\Psi_s(r)^p,
+  \qquad p := \frac{5-s}{2},
+  \qquad \Psi_s(0) = 1, \quad \Psi_s'(0^+) = 0,
+\end{equation}
+on $(0, R_s)$, with phase-space support $\Omega := \{(x,v) \in \R^3\times\R^3 : E(x,v) < 0,\, L > 0\}$.
+The local velocity anisotropy is constant, $\beta = 1 - \sigma_\perp^2/(2\sigma_r^2) = s/2$, and the global kinetic-energy ratio is $\xi = 2T_r/T_\perp = 2/(2-s)$.
+At $s = 0$, $f_0 = C(0)(-E)_+$ is the isotropic $n = 5/2$ polytrope, which is linearly and nonlinearly orbitally stable against general perturbations \cite{Antonov1962,DoremusFeixBaumann1971,KandrupSygnet1985,LemouMehatsRaphael2012}.
+For every $s \in (0,1)$, $f_0$ diverges as $L \to 0^+$ and $\rho_0(r) \sim r^{-s}$ has an integrable central density cusp.
+
+Linearizing around $f_0$ yields
+\begin{equation}\label{eq:lin-vp}
+  \partial_t g + \mathcal{T} g = \nabla U_g \cdot \nabla_v f_0,
+  \qquad \mathcal{T} := v\cdot\nabla_x - \nabla U_0 \cdot \nabla_v,
+  \qquad \Delta U_g = \int_{\R^3} g\dd v,
+\end{equation}
+with $\lim_{|x|\to\infty} U_g(x) = 0$ (i.e.\ $U_g \in \dotH$).
+Problem \textbf{PC-90425} asks whether exponentially growing modes $g(t,x,v) = \Ree(e^{\lambda t}\hat g(x,v))$ with $\Ree \lambda > 0$ persist for all $s \in (0,1)$, or whether a strictly positive stability threshold $s_c > 0$ exists, and poses the determination of the exact $s \downarrow 0$ growth-rate asymptotics together with an explicit resolution of the function-space well-posedness caveat.
+
+\subsection{Prior Art and Astrophysical Context}
+
+Early matrix-method calculations by Fridman and Polyachenko \cite{FridmanPolyachenko1984} (building on Kalnajs's action-angle formalism \cite{Kalnajs1977}) and $N$-body simulations by Barnes, Hut, and Goodman \cite{BarnesHutGoodman1986} found that growth rates fall below numerical resolution for $s \lesssim 0.6$ ($\xi \lesssim 1.4$), suggesting an apparent threshold.
+Conversely, Palmer and Papaloizou \cite{PalmerPapaloizou1987} argued from an approximate slow-mode integral equation that models diverging as $L \to 0^+$ remain unstable down to $s \to 0^+$, highlighting ``Model B'' ($s = 2/3$) and ``Model C'' ($s = 1/3$).
+Polyachenko, Polyachenko, and Shukhman \cite{PolyachenkoPolyachenkoShukhman2011} derived a corrected slow-mode equation predicting exponentially small growth rates $\gamma_n(s) \propto \exp(-s_*/s)$ with $s_* = \ln(1 + 1/\Lambda_n^{\mathrm{slow}})$, while emphasizing that the approximate slow-mode equation is non-rigorous and leaves a numerically uncertain region $0.15 \lesssim s < 0.6$; see also \cite{PolyachenkoShukhman2015}.
+On the rigorous mathematical side, Rein \cite{Rein2023} and Lemou--M\'ehats--Rapha\"el \cite{LemouMehatsRaphael2012} noted that no exponentially growing mode had yet been proved for any anisotropic gravitational Vlasov--Poisson steady state.
+
+\subsection{Main Theorems}
+
+Define the weight $W(x,v) := |\partial_E f_0(x,v)| = C(s) L^{-s}$ on $\Omega$, and for $a \in [0, 2-s)$ define the weighted Hilbert space
+\begin{equation}\label{eq:Ya}
+  Y_a := L^2\bigl(\Omega,\, W^{-1} L^a \dd x\dd v\bigr),
+  \qquad \|g\|_{Y_a}^2 := \iint_\Omega |g(x,v)|^2\, C(s)^{-1} L^{s+a}\dd x\dd v.
+\end{equation}
+Notice that $Y_0 = X = \{g : \iint_\Omega |g|^2 / |\partial_E f_0|\dd x\dd v < \infty\}$ is the unweighted Antonov space stated in the problem formulation.
+Because $L$ is invariant along the unperturbed Hamiltonian flow $\Phi_t$ of $\mathcal{T}$, the transport operator $-\mathcal{T}$ generates a unitary $C_0$-group $U_0(t)g = g \circ \Phi_{-t}$ on every $Y_a$.
+
+For each spherical-harmonic degree $\ell \ge 0$, let $\mathcal{H}_\ell$ be the Hilbert space of radial functions $f : (0, \infty) \to \C$ with finite Dirichlet energy
+\begin{equation}\label{eq:N-ell}
+  N_\ell[f] := \int_0^\infty \left(r^2 |f'(r)|^2 + \ell(\ell+1)|f(r)|^2\right)\dd r < \infty,
+\end{equation}
+corresponding to potentials $U(x) = f(r) Y_{\ell m_0}(\hat x) \in \dotH$ with unit-normalized spherical harmonics ($\int_{S^2}|Y_{\ell m_0}|^2\dd\Omega = 1$), so that $\int_{\R^3} |\nabla U|^2\dd x = N_\ell[f]$.
+For every $\lambda \in \C$ with $\Ree \lambda > 0$, the exact action-angle response operator $K_{s,\ell}(\lambda) : \mathcal{H}_\ell \to \mathcal{H}_\ell$ is defined in Section~\ref{sec:persistence} by the quadratic form \eqref{eq:K-def}.
+
+\begin{theorem}[Well-Posedness Dichotomy and Exact Equivalence]\label{thm:dichotomy}
+Let $q = 1$ and $s \in (0,1)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item \textbf{Canonical well-posed range ($s < a < 2-s$).}
+  For every $a \in (s, 2-s)$, the map $g \mapsto \rho_g = \int_{\R^3} g\dd v$ is bounded from $Y_a$ into $L^1(B_{R_s}) \cap L^{6/5}(B_{R_s})$, so $g \mapsto U_g = (-\Delta)^{-1}\rho_g$ is compact from $Y_a$ into $\dotH$, and the coupling operator $\mathcal{K}g := \nabla U_g \cdot \nabla_v f_0$ is bounded (and compact) on $Y_a$.
+  Consequently, $\mathcal{L}_a := -\mathcal{T} + \mathcal{K}$ generates a strongly continuous group $G_a(t)$ on $Y_a$.
+  For every $\lambda \in \C$ with $\Ree\lambda > 0$, the following three statements are equivalent:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+    \item $\lambda$ is an eigenvalue of $\mathcal{L}_a$ in $Y_a$ (for one, and hence every, $a \in (s, 2-s)$);
+    \item there exists a non-zero distributional solution $\hat g \in L^1(\Omega)$ with $U_{\hat g} \in \dotH$ to $(\lambda + \mathcal{T})\hat g = \nabla U_{\hat g}\cdot\nabla_v f_0$;
+    \item $1 \in \sigma(K_{s,\ell}(\lambda))$ for some spherical-harmonic degree $\ell \ge 0$ (where $K_{s,\ell}(\lambda)$ is compact on $\mathcal{H}_\ell$).
+  \end{enumerate}
+
+  \item \textbf{Failure in $X = Y_0$ and all $0 \le a \le s$.}
+  For every $a \in [0, s]$ (in particular in $X = Y_0$), the coupling operator $\mathcal{K}g = \nabla U_g\cdot\nabla_v f_0$ does not map any non-radial potential $U_g \in \dotH$ into $Y_a$.
+  Moreover, no non-zero distributional eigenmode $\hat g$ of \eqref{eq:lin-vp} with $\Ree \lambda > 0$ lies in $Y_a$ for any $a \in [0, s]$.
+  Thus, if modes are strictly required to belong to $X = Y_0$, no growing mode exists for any $s \in (0,1)$ ($s_c = 1$), whereas radial perturbations in $X_{\mathrm{rad}}$ are uniformly Lyapunov-stable in $X$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:dichotomy} resolves the well-posedness caveat of \textbf{PC-90425}: the space $X = Y_0$ and the exact action-angle dispersion relation are \emph{not} equivalent for $s > 0$, because the angular derivative $\partial_L f_0 \sim L^{-1-s}$ exits $Y_a$ for $a \le s$.
+The canonical Hilbert scale on which the linearized Vlasov--Poisson system is well-posed and equivalent to the dispersion relation is $Y_a$ with $s < a < 2-s$.
+
+\begin{theorem}[Persistence of Radial-Orbit Instability All the Way to Isotropy]\label{thm:persistence}
+For every $s \in (0,1)$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item In the quadrupole sector $\ell = 2$, there exists an infinite nonincreasing sequence of real growing modes $\lambda_1(s) \ge \lambda_2(s) \ge \dots > 0$ with $\lambda_n(s) \to 0$ as $n \to \infty$, each solving $1 \in \sigma(K_{s,2}(\lambda_n(s)))$ and yielding an eigenfunction $\hat g_n \in \bigcap_{a \in (s, 2-s)} Y_a$ of $\mathcal{L}_a$.
+  \item In particular, on the well-posed scale $Y_a$ ($s < a < 2-s$) and for the exact dispersion relation, the instability persists all the way to isotropy ($s_c = 0$).
+  \item For every $s \in (0,1)$ and every $a \in (s, 2-s)$, there exists a smooth, compactly supported initial perturbation $g_0 \in C_c^\infty(\Omega) \subset X \cap Y_a$ whose linear evolution $g(t) = G_a(t)g_0$ has exponentially growing gravitational field: $\limsup_{t\to+\infty} e^{-\lambda_1(s) t}\|U_{g(t)}\|_{\dotH} > 0$ (and in fact $\|U_{g(t)}\|_{\dotH} \ge c e^{\lambda_1(s) t}$ for all large $t$ in complexified $Y_a$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Certified Explicit $\ell=2$ Growing Modes at Finite $s$]\label{thm:finite-s}
+Using strictly outward-rounded interval arithmetic (\texttt{check.py}, Check~1 and Check~4), each of the five models $s \in \{2/3, 1/3, 0.15, 0.10, 0.05\}$ possesses a certified real $\ell = 2$ growing mode $\lambda_*(s) \in (\lambda_-, \lambda_+^{\mathrm{elem}}(s))$ with the explicit enclosures recorded in Table~\ref{tab:finite-s}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified equilibrium parameters (Check~1) and explicit $\ell=2$ growing-mode enclosures (Check~4) from \texttt{check.py} / \texttt{checks.txt}. Every inequality is strictly outward-rounded.}
+\label{tab:finite-s}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & $R_s$ & $M_s(R_s)$ & $\sup(r^2\nu_s)$ & $\Delta_{\max}(s)$ & $d_{\mathrm{rig}}(s)$ & Certified $\lambda_*(s)$ & Ratio \\
+\midrule
+$s = 0$     & $[5.355192375, 5.355355771]$ & $[2.18718810, 2.18721142]$ & $\le 4.470631$ & --- & --- & stable & --- \\
+$s = 2/3$   & $[7.487914649, 7.488845709]$ & $[1.73305804, 1.73308807]$ & $\le 2.522414$ & $\le 5.9011$ & $\ge 0.00781$ & $(10^{-5}, 0.431819)$ & $\ge 45.9166$ \\
+$s = 1/3$   & $[6.174631960, 6.174946972]$ & $[1.98760119, 1.98762452]$ & $\le 3.430433$ & $\le 5.6700$ & $\ge 0.01793$ & $(10^{-6}, 0.182079)$ & $\ge 4.6375$ \\
+$s = 0.15$  & $[5.683328213, 5.683523033]$ & $[2.10302074, 2.10304064]$ & $\le 3.985655$ & $\le 5.5569$ & $\ge 0.02474$ & $(10^{-8}, 0.095292)$ & $\ge 1.8739$ \\
+$s = 0.10$  & $[5.567629995, 5.567802705]$ & $[2.13202341, 2.13204244]$ & $\le 4.144569$ & $\le 5.5246$ & $\ge 0.02684$ & $(10^{-10}, 0.067933)$ & $\ge 1.8085$ \\
+$s = 0.05$  & $[5.458443077, 5.458596795]$ & $[2.16006436, 2.16008256]$ & $\le 4.305941$ & $\le 5.4981$ & $\ge 0.02880$ & $(10^{-18}, 0.036761)$ & $\ge 2.5792$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To state the sharp $s \downarrow 0$ asymptotics, define on the isotropic $s = 0$ polytrope the three nonnegative quadratic forms on $\mathcal{H}_\ell$ (for even $\ell \ge 2$):
+\begin{align}
+  P[f] &:= \int_0^{R_0} r^2 \nu_0(r) |f(r)|^2 \dd r = \frac{5}{2} \int_0^{R_0} r^2 \Psi_0(r)^{3/2} |f(r)|^2 \dd r, \label{eq:P-form} \\
+  H[f] &:= \frac{1}{4\pi}\iint_{\Omega_0} W_0\, |\bar f(E,L)|^2 \dd x\dd v
+  = \int_0^{R_0} r^2 \left(\int_{|v|^2 < 2\Psi_0(r)} C(0)\,|\bar f(E,L)|^2\dd v\right)\dd r, \label{eq:H-form} \\
+  S[f] &:= 4\pi C(0) \int_0^{R_0} \frac{\Psi_0(A) F_0(A)}{c_0(A)}\, \left|\int_0^{\pi/2} \frac{f(A\sin u)}{\sqrt{Q_A(\sin^2 u)}}\dd u\right|^2 \dd A, \label{eq:S-form}
+\end{align}
+where $W_0 = C(0)$, $\bar f(E,L) = \frac{1}{T}\int_0^T f(r(t))\dd t$ is the radial-orbit average of $f(r)$, $F_0 = -\Psi_0'$, $Q_A(y) = \frac{2(\Psi_0(A\sqrt{y}) - \Psi_0(A))}{A^2(1-y)}$, and $c_0(A) = \lim_{L \to 0^+} \frac{\Delta_0(A,L)-\pi}{2 L} > 0$ is the zero-angular-momentum precession slope (Section~\ref{sec:equil}).
+For each even $\ell \ge 2$, let $p_{\ell,0} = \bigl[2^{-\ell}\binom{\ell}{\ell/2}\bigr]^2$ be the equatorial Legendre weight ($p_{2,0} = \frac{1}{4}$, $p_{4,0} = \frac{9}{64}$, $p_{6,0} = \frac{25}{256}$), and define the exact variational constant and its slow-mode truncation by
+\begin{equation}\label{eq:Lambda-def}
+  \Lambda_\ell := \sup_{0 \neq f \in \mathcal{H}_\ell} \frac{(1 - p_{\ell,0})\, S[f]}{N_\ell[f] - P[f] + p_{\ell,0}\, H[f]},
+  \qquad
+  \Lambda_\ell^{\mathrm{slow}} := \sup_{0 \neq f \in \mathcal{H}_\ell} \frac{(1 - p_{\ell,0})\, S[f]}{N_\ell[f]}.
+\end{equation}
+By Antonov coercivity on the isotropic $s = 0$ polytrope, $N_\ell[f] - P[f] + p_{\ell,0} H[f] \ge (1 - \frac{M_P}{\ell(\ell+1)}) N_\ell[f] > 0$ for every $\ell \ge 2$, where $M_P := \sup_{r\in(0,R_0)}(r^2\nu_0(r)) \le 4.470631 < 6$.
+The Polyachenko--Polyachenko--Shukhman slow-mode equation omits the isotropic $k=0$ and static density responses $P - p_{\ell,0} H$, replacing $\Lambda_\ell$ by $\Lambda_\ell^{\mathrm{slow}}$.
+
+\begin{theorem}[Sharp $s \downarrow 0$ Exponential Law, Complex Exclusion, $\ell=2$ Uniqueness, and Slow-Mode Separation]\label{thm:asymptotics}
+Define the maximal real growth rate $\gamma_{\mathrm{real}}(s) := \sup\{\lambda > 0 : 1 \in \bigcup_{\ell \ge 0}\sigma(K_{s,\ell}(\lambda))\}$ and, for any $\theta_0 \in [0, \pi/2)$, the maximal sectoral growth rate $\gamma_{\theta_0}(s) := \sup\{\Ree\lambda : \Ree\lambda > 0,\, |\arg\lambda| \le \theta_0,\, 1 \in \bigcup_{\ell \ge 0}\sigma(K_{s,\ell}(\lambda))\}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item \textbf{Real and sectoral complex exponential law (all $\ell \ge 0$).}
+  Let $\Lambda_* := \max_{\ell \ge 2 \text{ even}} \Lambda_\ell$ and $c_* := \ln(1 + 1/\Lambda_*)$.
+  Then for every $\theta_0 \in [0, \pi/2)$,
+  \begin{equation}\label{eq:exp-law}
+    \gamma_{\mathrm{real}}(s) = \exp\!\left(-\frac{c_* + o(1)}{s}\right),
+    \qquad
+    \gamma_{\theta_0}(s) = \exp\!\left(-\frac{c_* + o(1)}{s}\right)
+    \qquad (s \downarrow 0).
+  \end{equation}
+  In particular, no growing mode exists for $\ell = 0$ (for any $s \in (0,1)$), no real or sectoral growing mode exists for $\ell = 1$ or any odd $\ell \ge 3$ when $s > 0$ is sufficiently small, and across the entire open right half-plane $\Ree\lambda > 0$ every complex growing mode ($\ell \ge 1$) satisfies $\Ree\lambda = O(s^{1/3})$ globally, $\Ree\lambda = O_R(\sqrt{s})$ on every bounded frequency strip $|\Imm\lambda| \le R$, and $\Ree\lambda = O_{\theta_0}(s)$ in every proper sector $|\arg\lambda| \le \theta_0 < \pi/2$.
+
+  \item \textbf{Unconditional low-frequency complex exclusion in $\ell = 2$.}
+  There exists an explicit constant $d_0 > 0$ (independent of $s$) such that for every $d < c_* = \ln(1 + 1/\Lambda_2)$ there exists $s_1(d) > 0$ for which, whenever $0 < s < s_1(d)$, the $\ell=2$ dispersion relation has \emph{no} solution $\lambda \in \C$ in the full right half-annulus
+  \begin{equation}\label{eq:low-freq-excl}
+    \Ree \lambda > 0,
+    \qquad e^{-d/s} \le |\lambda| \le \frac{d_0}{\sqrt{2}}
+  \end{equation}
+  (with no restriction on $\arg\lambda \in (-\pi/2, \pi/2)$).
+
+  \item \textbf{Certified $\ell = 2$ uniqueness, two-sided enclosures, and slow-mode refutation.}
+  The computer-assisted verification in \texttt{check.py} (Checks~2 and~3) proves:
+  \begin{align}
+    \Lambda_4 &\le 3.792720, \qquad \Lambda_{\ge 6} \le 2.655028, \label{eq:lam46} \\
+    \Lambda_2 &\in [4.129276,\, 5.870663], \qquad c_* = \ln(1 + 1/\Lambda_2) \in [0.157293,\, 0.216862], \label{eq:lam2} \\
+    \Lambda_2^{\mathrm{slow}} &\in [3.477095,\, 4.025128], \qquad c_*^{\mathrm{slow}} = \ln(1 + 1/\Lambda_2^{\mathrm{slow}}) \in [0.221894,\, 0.252777]. \label{eq:lam2-slow}
+  \end{align}
+  Consequently, $\ell = 2$ uniquely realizes the global maximum $\Lambda_* = \Lambda_2 > \Lambda_4 > \Lambda_{\ge 6}$, and the true asymptotic exponent $c_*$ is strictly smaller than the slow-mode exponent $c_*^{\mathrm{slow}}$ by at least $2.32\%$ (unvalidated Galerkin diagnostics give $\Lambda_2 \approx 4.5569$, $c_* \approx 0.1984$ versus $\Lambda_2^{\mathrm{slow}} \approx 3.7825$, $c_*^{\mathrm{slow}} \approx 0.2346$, an $18.2\%$ discrepancy).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope note on the tangential high-frequency complex regime]\label{rem:tangential}
+Theorem~\ref{thm:asymptotics}(a)--(b) unconditionally establishes the exact exponential law $\exp(-(c_*+o(1))/s)$ along the real axis, in every proper sector $|\arg\lambda| \le \theta_0 < \pi/2$ across all $\ell \ge 0$, and throughout the full right half-annulus $e^{-d/s} \le |\lambda| \le d_0/\sqrt{2}$ in $\ell = 2$ for arbitrary $\arg\lambda \in (-\pi/2,\pi/2)$.
+The only complex region not excluded unconditionally is the tangential high-frequency strip $\Ree\lambda = \alpha \downarrow 0$ with $|\Imm\lambda| = |\beta| \ge d_0/\sqrt{2}$ (where $\alpha/|\beta| \to 0$).
+Excluding complex modes there as $s \downarrow 0$ is equivalent to ruling out embedded neutral oscillatory non-radial modes ($\lambda = i\beta$, $|\beta| \ge d_0/\sqrt{2}$) of the isotropic $q = 1$ polytrope---the non-radial counterpart of the radial damping-versus-oscillation theorem of Had\v{z}i\'c, Rein, Schrecker, and Straub \cite{HadzicReinSchreckerStraub2025}.
+\end{remark}
+
+% ==============================================================================
+\section{Equilibrium Structure, Turning-Point Geometry, and Exact Monotonicity Identities}
+\label{sec:equil}
+% ==============================================================================
+
+\subsection{Exact Normalization Constants and Background Profiles}
+
+In spherical velocity coordinates $(v, \alpha, \varphi)$ around $\hat x$ with $v_\perp = v\sin\alpha$ and $L = r v\sin\alpha$, the spatial density generated by $f_0 = C(s) L^{-s}(-E)_+$ at radius $r \in (0, R_s)$ is
+\begin{align*}
+  \rho_0(r) &= 2\pi C(s) r^{-s} \int_0^{\sqrt{2\Psi_s(r)}} v^{2-s} \left(\Psi_s(r) - \frac{v^2}{2}\right)\dd v \int_0^\pi (\sin\alpha)^{1-s}\dd\alpha \\
+  &= 2\pi C(s) r^{-s} \cdot \frac{2^{(5-s)/2}}{(3-s)(5-s)}\Psi_s(r)^{(5-s)/2} \cdot \sqrt{\pi}\,\frac{\Gamma(1 - s/2)}{\Gamma(3/2 - s/2)}.
+\end{align*}
+Setting $\rho_0(r) = r^{-s}\Psi_s(r)^{(5-s)/2}$ gives the exact normalization constant
+\begin{equation}\label{eq:Cs}
+  C(s)^{-1} = \frac{2^{(7-s)/2}\pi^{3/2}}{(3-s)(5-s)}\,\frac{\Gamma(1 - s/2)}{\Gamma(3/2 - s/2)},
+  \qquad C(0) = \frac{15}{16\sqrt{2}\,\pi}.
+\end{equation}
+The static energy-derivative and angular-derivative density profiles are
+\begin{align}
+  \nu_s(r) &:= \int_{\R^3} |\partial_E f_0|\dd v = \frac{\dd\rho_0}{\dd\Psi_s} = p\, r^{-s}\Psi_s(r)^{p-1},
+  \qquad p = \frac{5-s}{2}, \label{eq:nu-s} \\
+  \beta_s(r) &:= \int_{\R^3} |\partial_L f_0|\dd v = c_B(s)\, r^{-1-s}\Psi_s(r)^{(4-s)/2}, \label{eq:beta-s}
+\end{align}
+where a direct integration of $|\partial_L f_0| = s C(s) L^{-1-s}(-E)_+$ yields
+\begin{equation}\label{eq:cB}
+  c_B(s) = 2\pi s C(s)\, 2^{(2-s)/2}\,\frac{2}{(2-s)(4-s)}\,\sqrt{\pi}\,\frac{\Gamma((1-s)/2)}{\Gamma(1 - s/2)}.
+\end{equation}
+Note that $\beta_s(r)$ is integrable near $L=0$ ($\int_0^\pi (\sin\alpha)^{-s}\dd\alpha < \infty$ for $s < 1$) and $r^2 \beta_s(r) = c_B(s) r^{1-s}\Psi_s(r)^{(4-s)/2}$ is bounded on $[0, R_s]$ with $c_B(s) = O(s)$ as $s \downarrow 0$.
+
+Define the enclosed mass $M_s(r) := \int_0^r t^2 \rho_0(t)\dd t = -r^2 \Psi_s'(r)$, the gravitational field $F_s(r) := -\Psi_s'(r) = M_s(r)/r^2 > 0$, and $a_s(r) := F_s(r)/r = M_s(r)/r^3$.
+Near $r = 0$, Picard iteration on \eqref{eq:lane-emden} yields the expansion in $u = r^{2-s}$:
+\begin{equation}\label{eq:near-zero}
+\begin{aligned}
+  \Psi_s(r) &= 1 - a_1 u + a_2 u^2 - a_3 u^3 + O(u^4), \\
+  M_s(r) &= r^{3-s}\!\left(\frac{1}{3-s} - \frac{p a_1}{5-2s} u + \frac{c_{2,\rho}}{7-3s} u^2 + O(u^3)\right),
+\end{aligned}
+\end{equation}
+where $a_1 = [(2-s)(3-s)]^{-1}$, $a_2 = p a_1/[(4-2s)(5-2s)]$, $c_{2,\rho} = p a_2 + \frac{1}{2}p(p-1)a_1^2$, and $a_3 = c_{2,\rho}/[(6-3s)(7-3s)]$.
+Because $p = (5-s)/2 \in (2, 5/2]$, the third derivative of $t \mapsto (1-t)^p$ is strictly negative on $(0,1)$, so $1 - pt \le (1-t)^p \le 1 - pt + \frac{1}{2}p(p-1)t^2$ for $t \in [0,1]$.
+Iterating twice from $\Psi_s \le 1$ yields rigorous two-sided near-origin enclosures whenever $a_2 r^{2-s} < a_1$:
+\begin{equation}\label{eq:near-zero-bounds}
+\begin{aligned}
+  1 - a_1 u + a_2 u^2 - a_3 u^3 &\le \Psi_s(r) \le 1 - a_1 u + a_2 u^2, \\
+  \frac{1}{3-s} - \frac{p a_1 u}{5-2s} &\le \frac{M_s(r)}{r^{3-s}} \le \frac{1}{3-s} - \frac{p a_1 u}{5-2s} + \frac{c_{2,\rho} u^2}{7-3s}.
+\end{aligned}
+\end{equation}
+
+\subsection{Emden--Fowler Phase-Plane Monotonicity}
+
+\begin{lemma}[Global Emden--Fowler Monotonicity]\label{lem:emden-fowler}
+For every $s \in [0,1)$, define the dimensionless invariants
+\begin{equation*}
+  \mu_s(r) := \frac{r\rho_0(r)}{F_s(r)} = \frac{r^3\rho_0(r)}{M_s(r)},
+  \qquad \zeta_s(r) := \frac{r F_s(r)}{\Psi_s(r)},
+  \qquad r \in (0, R_s).
+\end{equation*}
+Then on the entire interval $(0, R_s)$:
+\begin{equation}\label{eq:ef-mon}
+  \mu_s(r) + \zeta_s(r) > 1, \qquad \zeta_s'(r) > 0, \qquad \mu_s'(r) < 0, \qquad a_s'(r) < 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In logarithmic radius $t = \ln r$, the Lane--Emden equation \eqref{eq:lane-emden} takes the autonomous Emden--Fowler form
+\begin{equation*}
+  \dot\mu_s = \mu_s\bigl(3 - s - \mu_s - p\zeta_s\bigr),
+  \qquad \dot\zeta_s = \zeta_s\bigl(\mu_s - 1 + \zeta_s\bigr),
+  \qquad p = \frac{5-s}{2}.
+\end{equation*}
+By \eqref{eq:near-zero}, as $r \downarrow 0$ we have $\mu_s(r) = (3-s) - \frac{p}{5-2s}r^{2-s} + O(r^{4-2s})$ and $\zeta_s(r) = \frac{1}{3-s}r^{2-s} + O(r^{4-2s})$.
+Hence initially $\mu_s + \zeta_s \to 3-s > 2 > 1$ and
+\begin{equation*}
+  3 - s - \mu_s - p\zeta_s = -\frac{p(2-s)}{(5-2s)(3-s)}\,r^{2-s} + O(r^{4-2s}) < 0.
+\end{equation*}
+Along the line $\mu + \zeta = 1$ in the first quadrant ($\mu > 0$, $\zeta = 1-\mu \in (0,1)$), we have $\dot\zeta = 0$ and
+\begin{equation*}
+  3 - s - \mu - p(1-\mu) = \frac{1-s}{2} + \frac{3-s}{2}\mu > 0,
+\end{equation*}
+so $\frac{\dd}{\dd t}(\mu + \zeta) = \dot\mu > 0$ on $\mu + \zeta = 1$.
+Therefore the trajectory cannot cross $\mu + \zeta = 1$ from above, proving $\mu_s + \zeta_s > 1$ and hence $\dot\zeta_s = r\zeta_s' > 0$ on $(0, R_s)$.
+Next, along the nullcline $N(\mu,\zeta) := 3 - s - \mu - p\zeta = 0$, we have $\dot\mu = 0$ and $\dot\zeta > 0$, so $\frac{\dd}{\dd t} N = -p\dot\zeta < 0$.
+Since $N < 0$ for small $r > 0$, the trajectory stays strictly in $\{N < 0\}$, proving $\dot\mu_s = r\mu_s' < 0$ on $(0, R_s)$.
+Finally, $r a_s'(r) = (\mu_s(r) - 3) a_s(r)$ and $\mu_s(r) < \mu_s(0^+) = 3-s \le 3$, so $a_s'(r) < 0$.
+\end{proof}
+
+\subsection{Turning-Point Coordinates, Exact Identities, and Precession Monotonicity}
+
+Every bound orbit $(E, L)$ with $E \in (-1, 0)$ and $0 < L < L_{\max}(E)$ oscillates between a unique pericenter $r_-$ and apocenter $r_+$ ($0 < r_- < r_+ < R_s$) satisfying $2r_\pm^2(E + \Psi_s(r_\pm)) = L^2$.
+In turning-point coordinates $(A, h) := (r_+, r_-/r_+) \in (0, R_s) \times (0, 1)$, write $b := h^2 \in (0,1)$ and define for $u \in [0, 1]$ and $0 \le b \le y \le 1$:
+\begin{equation}\label{eq:QG-tilde}
+\begin{aligned}
+  \widetilde Q_A(u) &:= \frac{\Psi_s(A\sqrt{u}) - \Psi_s(A)}{1 - u},
+  \qquad \widetilde\Phi_A(u) := u\,\widetilde Q_A(u), \\
+  \widetilde G_A(b, y) &:= \frac{\widetilde\Phi_A(y) - \widetilde\Phi_A(b)}{y - b}
+  = \frac{1}{y-b}\int_b^y \widetilde\Phi_A'(t)\dd t.
+\end{aligned}
+\end{equation}
+Then $E = -\Psi_s(A) + b\widetilde Q_A(b)$ and $L^2 = 2A^2 b\widetilde Q_A(b)$ (so $L = A h \sqrt{2\widetilde Q_A(b)}$), while the radial velocity along $r = A\sqrt{y}$ ($y \in [b,1]$) factors identically as
+\begin{equation}\label{eq:vr-factor}
+  2r^2\bigl(E + \Psi_s(r)\bigr) - L^2 = 2A^2 (1-y)(y-b)\,\widetilde G_A(b, y).
+\end{equation}
+Setting $y(\alpha) = b + (1-b)\sin^2\alpha$ ($\alpha \in [0, \pi/2]$) and $y(\psi) = (\sin^2\psi + b^{-1}\cos^2\psi)^{-1}$ ($\psi \in [0, \pi/2]$) gives exact, singularity-free formulas for the radial period $T(A,h)$ and apsidal angle $\Delta_s(A,h)$:
+\begin{equation}\label{eq:T-Delta}
+  T(A,h) = \sqrt{2}\,A \int_0^{\pi/2} \frac{\dd\alpha}{\sqrt{\widetilde G_A(b, y(\alpha))}},
+  \qquad
+  \Delta_s(A,h) = 2\int_0^{\pi/2} \sqrt{\frac{\widetilde Q_A(b)}{\widetilde G_A(b, y(\psi))}}\,\dd\psi.
+\end{equation}
+Moreover, matching $y(\psi) = y(\alpha)$ yields $\dd\psi = \frac{h\dd\alpha}{y(\alpha)}$ identically for all $h \in (0,1)$, whence
+\begin{equation}\label{eq:Delta-minus-pi}
+  \frac{\Delta_s(A, h) - \pi}{h}
+  = 2\int_0^{\pi/2} \frac{\widetilde Q_A(b) - \widetilde G_A(b, y(\alpha))}{y(\alpha)\sqrt{\widetilde G_A(b, y(\alpha))}\bigl(\sqrt{\widetilde Q_A(b)} + \sqrt{\widetilde G_A(b, y(\alpha))}\bigr)}\dd\alpha.
+\end{equation}
+The orbital frequencies are $\Omega_1 = 2\pi/T$, $\Omega_2 = \Delta_s/T$, and the precession frequency is $\Omega_p := \Omega_2 - \frac{1}{2}\Omega_1 = \frac{\Delta_s - \pi}{T}$.
+Computing the determinant of $(A, b) \mapsto (E, L^2)$ eliminates $\partial_A\widetilde Q_A(b)$ identically and yields $\frac{\partial(E, L^2)}{\partial(A,b)} = 2A\,\widetilde G_A(b,b)(AF_s(A) - 2b\widetilde Q_A(b))$; dividing by $2L\,\frac{\dd h}{\dd b} = A\sqrt{2\widetilde Q_A(b)}$ gives the exact Jacobian $\dd E\dd L = \mathcal{J}(A,h)\dd A\dd h$, where
+\begin{equation}\label{eq:jacobian}
+  \mathcal{J}(A,h) = \sqrt{\frac{2}{\widetilde Q_A(b)}}\bigl(A F_s(A) - 2b\widetilde Q_A(b)\bigr)\,\widetilde G_A(b, b),
+\end{equation}
+with $\widetilde G_A(b, b) = \widetilde\Phi_A'(b) > 0$.
+Since $M_s(r) \le M_s(R_s)$ and $\Psi_s(r) \ge M_s(R_s)(r^{-1} - R_s^{-1})$ on $(0, R_s)$, comparison with a point mass $M_s(R_s)$ gives the universal Kepler period ceiling
+\begin{equation}\label{eq:kepler}
+  T(E, L) \le T_{\max}(s) := 2\pi\sqrt{\frac{R_s^3}{M_s(R_s)}} \qquad \forall\,(E, L) \in \Omega.
+\end{equation}
+
+\begin{lemma}[Zero-Subtraction Positive Identity for $\widetilde\Phi_A'$ and Small-$y$ Bound]\label{lem:phi-prime}
+For every $s \in [0,1)$, $A \in (0, R_s)$, and $w \in [0, 1)$, setting $v = w + (1-w)\eta$:
+\begin{equation}\label{eq:phi-prime-pos}
+  \widetilde\Phi_A'(w^2) = \frac{\frac{1}{2} M_s(Aw)/(Aw) + A^{2-s}\int_0^1 \Psi_s(Av)^p\, v^{1-s}(1-\eta)\dd\eta}{(1+w)^2} > 0.
+\end{equation}
+Consequently, for all $0 \le b \le y \le 1$,
+\begin{equation}\label{eq:small-y}
+  0 \le \widetilde Q_A(b) - \widetilde G_A(b, y) \le \widetilde Q_A(0) - \widetilde G_A(b, y) \le \frac{(A\sqrt{y})^{2-s}}{2-s}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\widetilde Q_A(w^2) = \frac{A}{1-w^2}\int_w^1 F_s(At)\dd t$.
+Differentiating $\widetilde\Phi_A(u) = u\widetilde Q_A(u)$ at $u = w^2$ gives $\widetilde\Phi_A'(w^2) = \frac{\widetilde Q_A(w^2) - \frac{1}{2}A w F_s(Aw)}{1 - w^2}$.
+Integrating by parts on $[w,1]$ using $\frac{\dd}{\dd t}(t^2 F_s(At)) = A^{1-s} t^{2-s}\Psi_s(At)^p$:
+\begin{align*}
+  A\int_w^1 F_s(At)\dd t - \frac{1-w^2}{2} A w F_s(Aw)
+  &= A\left[\left(1 - \frac{1}{t}\right) t^2 F_s(At)\right]_w^1 - \frac{1-w^2}{2} A w F_s(Aw) \\
+  &\quad + A^{2-s}\int_w^1 (1-t) t^{1-s}\Psi_s(At)^p\dd t \\
+  &= \frac{(1-w)^2}{2} A w F_s(Aw) + A^{2-s}\int_w^1 (1-t) t^{1-s} \Psi_s(At)^p \dd t.
+\end{align*}
+Since $A w F_s(Aw) = M_s(Aw)/(Aw)$ and $(1-w^2)^2 = (1-w)^2(1+w)^2$, dividing by $(1-w^2)^2$ and substituting $t = w + (1-w)\eta$ yields \eqref{eq:phi-prime-pos}.
+Setting $w = 0$ in \eqref{eq:phi-prime-pos} yields $\widetilde Q_A(0) = \widetilde\Phi_A'(0) = A^{2-s}\int_0^1 \Psi_s(A\tau)^p \tau^{1-s}(1-\tau)\dd\tau$.
+Because $a_s'(r) < 0$, $\widetilde Q_A(u) = \frac{1}{2}A^2\int_u^1 a_s(A\sqrt{\tau})\frac{\dd\tau}{1-u}$ is strictly decreasing in $u$, so $\widetilde\Phi_A'(u) = \widetilde Q_A(u) + u\widetilde Q_A'(u) \le \widetilde Q_A(u) \le \widetilde Q_A(0)$, hence $\widetilde G_A(b,y) \le \widetilde Q_A(b) \le \widetilde Q_A(0)$.
+On the other hand, dropping the nonnegative first term of \eqref{eq:phi-prime-pos} and using $(1-w^2)^2 \le 1$ gives
+\begin{align*}
+  \widetilde\Phi_A'(w^2) &\ge \frac{A^{2-s}}{(1-w^2)^2}\int_w^1 \Psi_s(A\tau)^p \tau^{1-s}(1-\tau)\dd\tau
+  \ge \widetilde Q_A(0) - A^{2-s}\int_0^w \Psi_s(A\tau)^p \tau^{1-s}(1-\tau)\dd\tau \\
+  &\ge \widetilde Q_A(0) - A^{2-s}\int_0^w \tau^{1-s}\dd\tau = \widetilde Q_A(0) - \frac{(Aw)^{2-s}}{2-s}.
+\end{align*}
+Averaging $t = w^2$ over $[b, y]$ yields \eqref{eq:small-y}.
+\end{proof}
+
+\begin{proposition}[Strict Monotonicity of the Apsidal Angle in $A$]\label{prop:dDelta-dA}
+For every $s \in [0,1)$, every $A \in (0, R_s)$, and every $h \in (0, 1)$,
+\begin{equation}\label{eq:dDelta-dA}
+  \partial_A \Delta_s(A, h) > 0,
+  \qquad \partial_A\!\left(\frac{\Delta_s(A, h) - \pi}{h}\right) > 0.
+\end{equation}
+In particular, $\Delta_s(A, h) \le \Delta_s(A_{\max}(h), h)$ for every bound orbit $(A, h)$, where $A_{\max}(h)$ solves $E(A,h) = 0$.
+\end{proposition}
+
+\begin{proof}
+From \eqref{eq:QG-tilde}, for fixed $0 \le b < y < 1$,
+\begin{equation*}
+  \frac{\widetilde G_A(b, y)}{\widetilde Q_A(b)} = \frac{y}{y-b}\,\frac{\widetilde Q_A(y)}{\widetilde Q_A(b)} - \frac{b}{y-b}.
+\end{equation*}
+Thus $\partial_A\bigl(\widetilde Q_A(b)/\widetilde G_A(b, y)\bigr) > 0$ holds if and only if $\partial_A \ln\widetilde Q_A(y) < \partial_A \ln\widetilde Q_A(b)$.
+Writing $\widetilde Q_A(u) = \frac{A}{1-u}\int_{\sqrt{u}}^1 F_s(At)\dd t$ and differentiating with respect to $A$ gives
+\begin{equation*}
+  A\,\partial_A \ln \widetilde Q_A(u)
+  = \frac{\int_{\sqrt{u}}^1 \bigl(1 + \frac{r F_s'(r)}{F_s(r)}\bigr)\big|_{r=At}\, F_s(At)\dd t}{\int_{\sqrt{u}}^1 F_s(At)\dd t}
+  = \frac{\int_{\sqrt{u}}^1 \bigl(\mu_s(At) - 1\bigr)\, F_s(At)\dd t}{\int_{\sqrt{u}}^1 F_s(At)\dd t},
+\end{equation*}
+because $r F_s'(r)/F_s(r) = \mu_s(r) - 2$.
+By Lemma~\ref{lem:emden-fowler}, $t \mapsto \mu_s(At) - 1$ is strictly decreasing on $(0, 1)$.
+Since $F_s(At) > 0$, increasing $u$ from $b$ to $y$ restricts this weighted average from $[\sqrt{b}, 1]$ to $[\sqrt{y}, 1]$, strictly decreasing its value: $A\,\partial_A \ln\widetilde Q_A(y) < A\,\partial_A \ln\widetilde Q_A(b)$.
+Integrating over $\psi \in (0, \pi/2)$ in \eqref{eq:T-Delta} yields \eqref{eq:dDelta-dA}.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$s = 0$}{s = 0} Precession Slope and Monotonicity of \texorpdfstring{$R(A,y)$}{R(A,y)}}
+
+At $s = 0$, write $Q_A(y) := 2\widetilde Q_A(y)/A^2 = \frac{2(\Psi_0(A\sqrt{y}) - \Psi_0(A))}{A^2(1-y)} = \frac{1}{1-y}\int_y^1 a_0(A\sqrt{t})\dd t$, so that $L = A^2 h\sqrt{Q_A(b)}$.
+Dividing \eqref{eq:Delta-minus-pi} by $2 L / h = 2 A^2\sqrt{Q_A(b)}$ and letting $h \to 0^+$ yields the exact zero-angular-momentum precession slope
+\begin{equation}\label{eq:c0-formula}
+  c_0(A) := \lim_{L \to 0^+} \frac{\Delta_0(A, L) - \pi}{2 L}
+  = \int_0^{\pi/2} \frac{R(A, \sin^2 u)}{\sqrt{Q_A(0)}\sqrt{Q_A(\sin^2 u)}\bigl(\sqrt{Q_A(0)} + \sqrt{Q_A(\sin^2 u)}\bigr)}\dd u,
+\end{equation}
+where $R(A, y) := \frac{Q_A(0) - Q_A(y)}{A^2 y}$.
+
+\begin{proposition}[Exact Monotonicity of $Q_A$ and $R$ at $s = 0$]\label{prop:R-mon}
+At $s = 0$, set $h(r^2) := a_0(r) = M_0(r)/r^3$. Then
+\begin{equation}\label{eq:neg-hprime}
+  -h'(r^2) = \frac{5}{4r^5}\int_0^r x^4 \Psi_0(x)^{3/2} a_0(x)\dd x > 0
+\end{equation}
+is strictly decreasing in $r \in (0, R_0)$ with $-h'(0) = \frac{1}{12}$, and for all $A \in (0, R_0)$, $y \in (0, 1)$,
+\begin{equation}\label{eq:R-kernel}
+  R(A, y) = \int_0^1 K(y, \tau)\,\bigl(-h'(A^2\tau)\bigr)\dd\tau,
+  \qquad K(y, \tau) := \begin{cases} \tau/y, & 0 \le \tau \le y, \\ (1-\tau)/(1-y), & y \le \tau \le 1. \end{cases}
+\end{equation}
+Both $Q_A(y)$ and $R(A, y)$ are strictly decreasing in $A$ and strictly decreasing in $y$, and $c_0(0) = \frac{\sqrt{3}\pi}{32}$.
+\end{proposition}
+
+\begin{proof}
+Integrating $M_0(r) = \int_0^r x^2 \Psi_0(x)^{5/2}\dd x$ by parts gives
+\begin{equation*}
+  M_0(r) = \frac{1}{3}r^3 \Psi_0(r)^{5/2} + \frac{5}{6}\int_0^r x^3 \Psi_0(x)^{3/2} F_0(x)\dd x.
+\end{equation*}
+Differentiating $h(r^2) = M_0(r)/r^3$ yields
+\begin{equation*}
+  -h'(r^2) = \frac{3M_0(r) - r^3\Psi_0(r)^{5/2}}{2r^5} = \frac{5}{4r^5}\int_0^r x^4 \Psi_0(x)^{3/2} a_0(x)\dd x.
+\end{equation*}
+Since $g(x) := \Psi_0(x)^{3/2} a_0(x)$ is strictly decreasing on $(0, R_0)$, the weighted average $\frac{5}{r^5}\int_0^r x^4 g(x)\dd x$ is strictly decreasing in $r$, with limit $g(0)/4 = \frac{1}{12}$ at $r = 0$.
+Next, $Q_A(y) = \frac{1}{1-y}\int_y^1 h(A^2\tau)\dd\tau$ is strictly decreasing in both $A$ and $y$, and integrating by parts in $\tau$ gives
+\begin{equation*}
+  Q_A(0) - Q_A(y) = \int_0^1 \left(\mathbf{1}_{[0,1]}(\tau) - \frac{\mathbf{1}_{[y,1]}(\tau)}{1-y}\right) h(A^2\tau)\dd\tau
+  = A^2 y \int_0^1 K(y, \tau)\bigl(-h'(A^2\tau)\bigr)\dd\tau,
+\end{equation*}
+proving \eqref{eq:R-kernel}.
+Because $-h'(A^2\tau)$ is strictly decreasing in $A$ and $K > 0$, $\partial_A R(A, y) < 0$.
+For $\partial_y R$, note that $F_y(\sigma) := \int_0^\sigma K(y, \tau)\dd\tau$ satisfies $F_y(0) = 0$, $F_y(1) = \frac{1}{2}$, and
+\begin{equation*}
+  \partial_y F_y(\sigma) = \begin{cases} -\frac{\sigma^2}{2y^2} < 0, & 0 < \sigma \le y, \\ -\frac{(1-\sigma)^2}{2(1-y)^2} < 0, & y \le \sigma < 1. \end{cases}
+\end{equation*}
+Integrating \eqref{eq:R-kernel} by parts in $\tau$ gives $R(A,y) = \frac{1}{2}(-h'(A^2)) + A^2\int_0^1 F_y(\tau)\,h''(A^2\tau)\dd\tau$.
+Because $-h'$ is strictly decreasing, $h''(A^2\tau) > 0$, and $\partial_y F_y(\tau) < 0$ everywhere on $(0,1)$, hence $\partial_y R(A,y) < 0$.
+Finally, at $A = 0$ we have $Q_0(y) = \frac{1}{3}$ and $R(0,y) = \frac{1}{2}\cdot\frac{1}{12} = \frac{1}{24}$, so \eqref{eq:c0-formula} evaluates to $c_0(0) = \frac{\pi}{2}\frac{1/24}{2\cdot 3^{-3/2}} = \frac{\sqrt{3}\pi}{32}$.
+\end{proof}
+
+% ==============================================================================
+\section{Proof of Theorem~\ref{thm:dichotomy}: The \texorpdfstring{$Y_a$}{Ya} Well-Posedness Dichotomy}
+\label{sec:dichotomy}
+% ==============================================================================
+
+\subsection{Well-Posedness and Exact Equivalence for \texorpdfstring{$s < a < 2-s$}{s < a < 2 - s}}
+
+Fix $s \in (0,1)$ and $a \in (s, 2-s)$.
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=2em]
+  \item \textbf{Compactness of $g \mapsto U_g \in \dotH$.}
+  For $g \in Y_a$ and $x \in B_{R_s} \setminus \{0\}$, Cauchy--Schwarz gives
+  \begin{equation*}
+    |\rho_g(x)|^2 \le \left(\int_{|v|^2 < 2\Psi_s(r)} |g|^2 W^{-1} L^a \dd v\right) \mathcal{I}_a(r),
+    \qquad \mathcal{I}_a(r) := C(s)\int_{|v|^2 < 2\Psi_s(r)} L^{-s-a}\dd v.
+  \end{equation*}
+  In spherical velocity coordinates, $L^{-s-a}\dd v = 2\pi r^{-s-a} v^{2-s-a} (\sin\alpha)^{1-s-a}\dd v\dd\alpha$.
+  Because $a < 2 - s$, we have $1 - s - a > -1$ and $2 - s - a > 0$, so $\mathcal{I}_a(r) = c_a r^{-s-a}\Psi_s(r)^{(3-s-a)/2} < \infty$.
+  For any exponent $q \in [1, 2)$ satisfying $2 - \frac{q}{2-q}(s+a) > -1$, H\"older's inequality yields
+  \begin{equation*}
+    \int_{B_{R_s}} |\rho_g(x)|^{q}\dd x
+    \le \|g\|_{Y_a}^{q} \left(\int_{B_{R_s}} \mathcal{I}_a(r)^{q/(2-q)}\dd x\right)^{(2-q)/2} < \infty.
+  \end{equation*}
+  At $q = 6/5$, $\frac{q}{2-q} = \frac{3}{2}$ and $2 - \frac{3}{2}(s+a) > -1 \iff a < 2-s$.
+  Hence there exists $q_0(s,a) > 6/5$ such that $g \mapsto \rho_g$ is bounded from $Y_a$ into $L^1(B_{R_s}) \cap L^{q_0}(B_{R_s})$.
+  By the Hardy--Littlewood--Sobolev inequality ($\dotH \hookrightarrow L^6(\R^3)$) and Rellich--Kondrachov compactness on the bounded ball $B_{R_s}$, the map $g \mapsto U_g = (-\Delta)^{-1}\rho_g$ is compact from $Y_a$ into $\dotH$.
+
+  \item \textbf{Boundedness of $\mathcal{K}g = \nabla U_g \cdot \nabla_v f_0$ on $Y_a$ and $C_0$-group generation.}
+  Direct differentiation of \eqref{eq:f0} gives
+  \begin{equation}\label{eq:gradv-f0}
+    \nabla_v f_0 = -C(s) L^{-s} v - s C(s)(-E)_+ r^2 L^{-s-2} v_\perp,
+  \end{equation}
+  where $v_\perp = v - (v\cdot\hat x)\hat x$ satisfies $|v_\perp| = L/r$, so $|\nabla_v f_0| \le C(s) L^{-s}|v| + s C(s)(-E)_+ r L^{-1-s}$.
+  Multiplying $|\nabla_v f_0|^2$ by $W^{-1} L^a = C(s)^{-1} L^{s+a}$ and integrating over $v$ at fixed $r \in (0, R_s)$ gives
+  \begin{equation*}
+    \int_{|v|^2 < 2\Psi_s(r)} |\nabla_v f_0|^2 W^{-1} L^a \dd v
+    \le C'\left(r^{a+s} \int_0^\pi (\sin\alpha)^{1+a+s}\dd\alpha + r^{a-s} \int_0^\pi (\sin\alpha)^{a-s-1}\dd\alpha\right).
+  \end{equation*}
+  Because $a > s$, we have $a - s - 1 > -1$ and $a - s > 0$, so the velocity integral is uniformly bounded on $r \in (0, R_s)$ by a constant $M(s,a) < \infty$.
+  Therefore
+  \begin{equation*}
+    \|\mathcal{K}g\|_{Y_a}^2 \le M(s,a)\int_{B_{R_s}} |\nabla U_g(x)|^2\dd x \le M(s,a)\|U_g\|_{\dotH}^2 \le C_2(s,a)\|g\|_{Y_a}^2.
+  \end{equation*}
+  In fact, $\mathcal{K}$ factors through the compact map $Y_a \to \dotH$ of Step~1, so $\mathcal{K}$ is compact on $Y_a$.
+  Since $-\mathcal{T}$ generates the unitary $C_0$-group $U_0(t)$ on $Y_a$ and $\mathcal{K} \in \mathcal{B}(Y_a)$, the Phillips perturbation theorem implies that $\mathcal{L}_a = -\mathcal{T} + \mathcal{K}$ generates a strongly continuous group $G_a(t)$ on $Y_a$.
+
+  \item \textbf{Exact equivalence of (i), (ii), and (iii) for $\Ree\lambda > 0$.}
+  For any $\lambda \in \C$ with $\Ree\lambda > 0$, $(\lambda + \mathcal{T})^{-1} = \int_0^\infty e^{-\lambda t} U_0(t)\dd t$ is bounded on both $Y_a$ and $L^1(\Omega)$ with norm $\le (\Ree\lambda)^{-1}$.
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{(i) $\Rightarrow$ (ii)}: Since $Y_a \hookrightarrow L^1(\Omega)$ continuously (Step~1) and $U_{\hat g} \in \dotH$, any eigenfunction $\hat g \in D(\mathcal{L}_a) \subset Y_a$ is a distributional $L^1$ solution.
+    \item \emph{(ii) $\Rightarrow$ (i)}: Given a non-zero distributional solution $\hat g \in L^1(\Omega)$ with $U_{\hat g} \in \dotH$, Step~2 shows $\nabla U_{\hat g}\cdot\nabla_v f_0 \in Y_a$ for every $a \in (s, 2-s)$.
+    Because $\lambda + \mathcal{T}$ is injective on $L^1(\Omega)$, the unique distributional solution is $\hat g = (\lambda + \mathcal{T})^{-1}(\nabla U_{\hat g}\cdot\nabla_v f_0) \in D(\mathcal{T}_a) = D(\mathcal{L}_a) \subset Y_a$.
+    \item \emph{(i) $\Leftrightarrow$ (iii)}: Substituting $\hat g = (\lambda + \mathcal{T})^{-1}(\nabla U_{\hat g}\cdot\nabla_v f_0)$ into $-\Delta U_{\hat g} = -\int \hat g\dd v$ yields the exact self-consistency equation $U_{\hat g} = K_s(\lambda) U_{\hat g}$ in $\dotH$, where
+    \begin{equation}\label{eq:K-operator}
+      \langle V, K_s(\lambda) U\rangle_{\dotH} := -\iint_\Omega \overline{V(x)}\, \bigl((\lambda + \mathcal{T})^{-1}(\nabla U\cdot\nabla_v f_0)\bigr)(x,v)\dd x\dd v.
+    \end{equation}
+    By rotational symmetry, $K_s(\lambda)$ commutes with $SO(3)$ and block-diagonalizes into the sectors $\mathcal{H}_\ell$ ($\ell \ge 0$), where the action-angle expansion of \eqref{eq:K-operator} yields $K_{s,\ell}(\lambda)$ in \eqref{eq:K-def}.
+    By Steps~1 and~2, $K_s(\lambda)$ factors through the bounded map $\dotH \to Y_a \xrightarrow{(\lambda+\mathcal{T})^{-1}} Y_a$ followed by the compact map $Y_a \to \dotH$, so each $K_{s,\ell}(\lambda)$ is compact on $\mathcal{H}_\ell$.
+    Hence $1 \in \sigma(K_{s,\ell}(\lambda))$ iff $K_{s,\ell}(\lambda)$ has a non-zero fixed point $U \in \mathcal{H}_\ell$ iff $\hat g = (\lambda+\mathcal{T})^{-1}(\nabla U\cdot\nabla_v f_0) \in Y_a$ is a non-zero eigenfunction of $\mathcal{L}_a$.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Non-Existence of Growing Modes for \texorpdfstring{$0 \le a \le s$}{0 <= a <= s}}
+
+Fix $a \in [0, s]$ and suppose $\hat g \in Y_a$ is a distributional solution of $(\lambda + \mathcal{T})\hat g = \nabla U_{\hat g}\cdot\nabla_v f_0$ with $\Ree\lambda > 0$.
+Since $0 \le a \le s < 2 - s$, Step~1 still yields $\rho_{\hat g} \in L^1(B_{R_s}) \cap L^{6/5}(B_{R_s})$ and $U_{\hat g} \in \dotH$.
+Moreover, on any annulus $r \in [\varepsilon, R_s]$, $\mathcal{I}_a(r) \le C_\varepsilon < \infty$, so $\rho_{\hat g} \in L^2_{\mathrm{loc}}(\R^3\setminus\{0\})$ and $U_{\hat g} \in H^2_{\mathrm{loc}}(\R^3\setminus\{0\}) \cap C(\R^3\setminus\{0\})$.
+
+First, if $\nabla U_{\hat g}\cdot\nabla_v f_0 \in Y_a$, decomposing $\nabla U_{\hat g} = (\partial_r U_{\hat g})\hat x + \nabla_\perp U_{\hat g}$ in \eqref{eq:gradv-f0} and averaging over $v_\perp \mapsto -v_\perp$ eliminates the cross term and gives, for a.e.\ $x \in B_{R_s}$,
+\begin{multline*}
+  \int_{|v|^2 < 2\Psi_s(r)} |\nabla U_{\hat g}\cdot\nabla_v f_0|^2 W^{-1} L^a\dd v \\
+  \ge \pi s^2 C(s)\,|\nabla_\perp U_{\hat g}(x)|^2 r^{a-s}
+  \int_{|v|^2 < 2\Psi_s(r)} (-E)_+^2 v^{a-s} (\sin\alpha)^{a-s-1}\dd v\dd\alpha.
+\end{multline*}
+Since $a - s - 1 \le -1$, the $\alpha$-integral diverges to $+\infty$; thus $|\nabla_\perp U_{\hat g}| = 0$ a.e., forcing $U_{\hat g}$ to be purely radial.
+
+Second, even without assuming $\nabla U_{\hat g}\cdot\nabla_v f_0 \in Y_a$ (i.e.\ for any distributional eigenmode $\hat g \in Y_a$), we have $\hat g = (\lambda + \mathcal{T})^{-1}(\nabla U_{\hat g}\cdot\nabla_v f_0)$ in $L^1(\Omega)$.
+Expand $U_{\hat g}(x) = \sum_{\ell, m} f_{\ell m}(r) Y_{\ell m}(\hat x)$ in spherical harmonics.
+Suppose for contradiction that $U_{\hat g}$ is non-radial, so $f_{\ell m_0} \not\equiv 0$ on $(0, R_s)$ for some $\ell \ge 1$.
+Pick $m' = 2$ if $\ell \ge 2$ is even and $m' = 1$ if $\ell \ge 1$ is odd; in both cases $m' \neq 0$ and the equatorial weight $p_{\ell m'} > 0$.
+In action-angle coordinates (Section~\ref{sec:persistence}), Parseval's identity in the angle variables yields, for every radial harmonic $k \in \Z$,
+\begin{equation*}
+  \|\hat g\|_{Y_a}^2 \ge 2\pi\, p_{\ell m'} \iint L T(E,L)\, W^{-1} L^a\,
+  \frac{\bigl|(k\Omega_1 + m'\Omega_2)\partial_E f_0 + m'\partial_L f_0\bigr|^2}{|\lambda + i(k\Omega_1 + m'\Omega_2)|^2}\,|a_{k,m'}[f_{\ell m_0}]|^2 \dd E\dd L.
+\end{equation*}
+As $h \to 0^+$ at fixed apocenter $A \in (0, R_s)$ (with $t = 0$ at apocenter as in Section~\ref{sec:persistence}), $\Delta_s(A, 0^+) = \pi$, so $\Omega_2/\Omega_1 \to \frac{1}{2}$ while $\varphi(t) \to 0$ on $(-T/2, T/2)$ and the orbital azimuth jumps by $\pi$ at pericenter $t = \pm T/2$.
+By dominated convergence on $f_{\ell m_0} \in C((0, R_s)) \cap L^6_{\mathrm{loc}}(0, R_s)$:
+\begin{equation*}
+  a_{k, m'}[f_{\ell m_0}](A, 0^+) = \frac{1}{T(A,0)} \int_{-T/2}^{T/2} f_{\ell m_0}(r(t))\, e^{-i(k + m'/2)\Omega_1(A,0) t}\dd t.
+\end{equation*}
+Since $\{e^{-i(k + m'/2)\Omega_1(A,0) t}\}_{k\in\Z}$ is an orthonormal basis of $L^2(-T/2, T/2)$ (for both $m'=2$ and $m'=1$), $t \mapsto f_{\ell m_0}(r(t)) \in L^2(-T/2, T/2)$ at $h=0$, and $f_{\ell m_0} \not\equiv 0$ on $(0, R_s)$, there exist $A_0 \in (0, R_s)$ and $k \in \Z$ with $a_{k, m'}(A_0, 0^+) \neq 0$.
+By continuity, $|a_{k,m'}(A,h)| \ge c_0 > 0$ and $|\lambda + i(k\Omega_1 + m'\Omega_2)| \le C_0 < \infty$ on a rectangle $[A_0 - \delta, A_0 + \delta] \times (0, h_0]$.
+Since $|\partial_L f_0| = s C(s) \Psi_s(A) L^{-1-s}(1 + o(1))$ while $|\partial_E f_0| = C(s) L^{-s}$, using $\dd E\dd L = \mathcal{J}(A,h)\dd A\dd h$ and $L \asymp h$ on the rectangle gives
+\begin{equation*}
+  \|\hat g\|_{Y_a}^2 \ge c_1 \int_{A_0-\delta}^{A_0+\delta}\dd A \int_0^{h_0} L \cdot L^{s+a} \cdot L^{-2-2s}\dd h
+  \ge c_2 \int_0^{h_0} h^{a - s - 1}\dd h = +\infty,
+\end{equation*}
+contradicting $\hat g \in Y_a$.
+
+Thus $U_{\hat g}$ must be purely radial ($\ell = 0$).
+For radial perturbations, $\nabla U_{\hat g}\cdot\nabla_v f_0 = -W v_r U_{\hat g}'(r) = -\mathcal{T}(W U_{\hat g})$, so $\partial_L f_0$ drops out identically, the linearized equation preserves the Antonov energy $\mathcal{E}[g] = \frac{1}{2}\iint_\Omega W^{-1}|g|^2\dd x\dd v - \frac{1}{2}\int_{\R^3}|\nabla U_g|^2\dd x$ on $X_{\mathrm{rad}}$, and Proposition~\ref{prop:l0-excl} rules out all $\ell = 0$ growing modes with $\Ree\lambda > 0$.
+This completes the proof of Theorem~\ref{thm:dichotomy}. \qed
+
+% ==============================================================================
+\section{Proof of Theorem~\ref{thm:persistence}: Persistence All the Way to Isotropy}
+\label{sec:persistence}
+% ==============================================================================
+
+\subsection{Exact Action-Angle Dispersion Operator \texorpdfstring{$K_{s,\ell}(\lambda)$}{K\_\{s,l\}(lambda)}}
+
+On each spherical-harmonic sector $\ell \ge 0$, write $U(x) = f(r) Y_{\ell m_0}(\hat x)$ with $f \in \mathcal{H}_\ell$ and $\int_{S^2}|Y_{\ell m_0}|^2\dd\Omega = 1$.
+For each bound orbit $(E, L)$ with radial period $T(E,L)$ and apsidal angle $\Delta_s(E,L)$, choose $t=0$ at apocenter ($r(0) = r_+$, $\varphi(0) = 0$) and expand the orbital restriction of $U$ in action-angle Fourier series:
+\begin{equation*}
+\begin{aligned}
+  f(r(t))\, e^{i m (\varphi(t) - \Omega_2 t)} &= \sum_{k \in \Z} a_{k, m}[f](E, L)\, e^{i k \Omega_1 t}, \\
+  a_{k, m}[f](E, L) &:= \frac{1}{T}\int_{-T/2}^{T/2} f(r(t))\, e^{i m(\varphi(t) - \Omega_2 t) - i k \Omega_1 t}\dd t.
+\end{aligned}
+\end{equation*}
+By time-reversal symmetry ($r(-t) = r(t)$, $\varphi(-t) = -\varphi(t)$), the coefficients $a_{k,m}[f]$ are real whenever $f$ is real, and satisfy for arbitrary complex $f \in \mathcal{H}_\ell$ the exact identity (without complex conjugation):
+\begin{equation}\label{eq:time-reversal}
+  a_{-k, -m}[f](E, L) = a_{k, m}[f](E, L) \qquad \forall\, k \in \Z,\; m \in \{-\ell, \dots, \ell\}.
+\end{equation}
+Let $p_{\ell, m} := \frac{4\pi}{2\ell+1}|Y_{\ell m}(\pi/2, 0)|^2$ (non-zero iff $m \equiv \ell \pmod 2$, with $p_{\ell,-m} = p_{\ell,m}$ and $\sum_{m=-\ell}^\ell p_{\ell,m} = 1$; in particular $p_{2,0} = \frac{1}{4}$ and $p_{2,\pm 2} = \frac{3}{8}$).
+Substituting $\nabla U \cdot \nabla_v f_0 = \partial_E f_0\,\mathcal{T} U + \partial_L f_0\,\partial_{\theta_2} U$ into \eqref{eq:K-operator} and applying Parseval's identity in $(\theta_1, \theta_2)$ (with orbital-orientation average $\frac{1}{4\pi}$ against the phase-space volume $8\pi^2 L T\dd E\dd L$, yielding $2\pi$) gives the exact dispersion quadratic form on $\mathcal{H}_\ell$:
+\begin{equation}\label{eq:K-def}
+  \langle f, K_{s,\ell}(\lambda) f\rangle_{\mathcal{H}_\ell}
+  = 2\pi \sum_{\substack{|m|\le\ell \\ m \equiv \ell \bmod 2}} p_{\ell, m} \sum_{k \in \Z} \iint L\,T(E,L)
+  \left(\frac{i\omega_{km}\, W + i m |\partial_L f_0|}{\lambda + i\omega_{km}}\right) |a_{k,m}[f]|^2 \dd E\dd L,
+\end{equation}
+where $\omega_{km} := k\Omega_1 + m\Omega_2$, $W = |\partial_E f_0| = C(s) L^{-s}$, and $|\partial_L f_0| = s C(s) L^{-1-s}(-E)_+$.
+Pairing $(k, m)$ with $(-k, -m)$ via \eqref{eq:time-reversal} eliminates odd terms and splits $K_{s,\ell}(\lambda) = K_{s,\ell}^W(\lambda) + K_{s,\ell}^B(\lambda)$ cleanly for ALL $\lambda \in \C$ with $\Ree\lambda > 0$:
+\begin{align}
+  \langle f, K_{s,\ell}^W(\lambda) f\rangle
+  &= 2\pi \sum_m p_{\ell, m} \sum_{k \in \Z} \iint L T W\,\frac{\omega_{km}^2}{\lambda^2 + \omega_{km}^2}\,|a_{k,m}[f]|^2 \dd E\dd L, \label{eq:KW} \\
+  \langle f, K_{s,\ell}^B(\lambda) f\rangle
+  &= 2\pi \sum_m p_{\ell, m} \sum_{k \in \Z} \iint L T\, |\partial_L f_0|\,\frac{m\,\omega_{km}}{\lambda^2 + \omega_{km}^2}\,|a_{k,m}[f]|^2 \dd E\dd L. \label{eq:KB}
+\end{align}
+Crucially, because \eqref{eq:time-reversal} holds without complex conjugation, $|a_{-k,-m}[f]|^2 = |a_{k,m}[f]|^2$ for \emph{arbitrary complex} $f \in \mathcal{H}_\ell$, so \eqref{eq:KW}--\eqref{eq:KB} hold verbatim for complex $\lambda$ and complex $f$.
+For real $\lambda > 0$, both $K_{s,\ell}^W(\lambda)$ and $K_{s,\ell}^B(\lambda)$ are compact self-adjoint operators on $\mathcal{H}_\ell$, with $K_{s,\ell}^W(\lambda) \ge 0$, depending norm-continuously on $\lambda \in (0, \infty)$.
+
+\subsection{Universal Frequency Bounds and High-\texorpdfstring{$\lambda$}{lambda} Decay}
+
+\begin{lemma}[Apsidal Angle Bounds and Frequency Separation]\label{lem:Delta-bounds}
+For every $s \in [0,1)$ and every bound orbit $(A, h) \in (0, R_s)\times(0,1)$,
+\begin{equation}\label{eq:Delta-range}
+  \pi < \Delta_s(A, h) < 2\pi.
+\end{equation}
+Consequently, $\Omega_p = \Omega_2 - \frac{1}{2}\Omega_1 = \frac{\Delta_s - \pi}{T} > 0$, and in the $\ell = 2$ sector:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item Every term in $K_{s,2}^B(\lambda)$ with $m = 0$ vanishes; every term with $m = 2, k \ge -1$ (and symmetrically $m = -2, k \le 1$) has $m\omega_{km} > 0$, with resonant frequency $\omega_{-1,2} = 2\Omega_p = \frac{2(\Delta_s - \pi)}{T} > 0$.
+  \item Every negative term in $K_{s,2}^B(\lambda)$ has $m = 2, k \le -2$ (or $m = -2, k \ge 2$) and satisfies
+  \begin{equation}\label{eq:neg-gap}
+    |\omega_{km}| \ge \frac{2(2\pi - \Delta_s)}{T} \ge d(s) := \inf_{(E,L)\in\Omega} \frac{2(2\pi - \Delta_s(E,L))}{T(E,L)} > 0.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $a_s'(r) < 0$ (Lemma~\ref{lem:emden-fowler}), $\widetilde Q_A(b) > \widetilde G_A(b, y)$ on $(b,1)$, so \eqref{eq:T-Delta} gives $\Delta_s(A,h) > \pi$.
+For the upper bound, since $M_s(r) = r^2 F_s(r)$ is strictly increasing on $(0, R_s)$, every non-circular orbit has strictly smaller apsidal angle than the Kepler limit $2\pi$.
+At the circular limit $h \to 1^-$, the epicyclic formula gives $\Delta_s(A, 1^-) = 2\pi/\sqrt{3 + r F_s'/F_s} = 2\pi/\sqrt{1 + \mu_s(A)} \in (\pi, 2\pi)$ because $0 < \mu_s(A) < 3 - s \le 3$ on $(0, R_s)$ by Lemma~\ref{lem:emden-fowler}.
+Since the zero-energy circular radius $A_{\max}(1)$ solves $2\Psi_s(r) = M_s(r)/r$ strictly inside $(0, R_s)$ and $\Delta_s(A, 0^+) = \pi$, compactness of $h \in [0, 1]$ together with Proposition~\ref{prop:dDelta-dA} ($\Delta_s(A,h) \le \Delta_s(A_{\max}(h), h)$) yields $\Delta_{\max}(s) := \sup_{(A,h)} \Delta_s(A,h) < 2\pi$.
+Combined with the Kepler period bound \eqref{eq:kepler}, $d(s) \ge \frac{2(2\pi - \Delta_{\max}(s))}{T_{\max}(s)} > 0$.
+Finally, for $m = 2, k \le -2$, $\omega_{k,2} = \frac{2}{T}(k\pi + \Delta_s) \le -\frac{2}{T}(2\pi - \Delta_s) \le -d(s)$.
+\end{proof}
+
+\begin{lemma}[Global Negative-Term Bound and Elementary Growth-Rate Ceiling]\label{lem:ceiling}
+For every $s \in (0,1)$, $\ell = 2$, $\lambda > 0$, and $f \in \mathcal{H}_2$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item Splitting $K_{s,2}^B = K_{s,2}^{B,+} - K_{s,2}^{B,-}$ into positive ($m\omega_{km} > 0$) and negative ($m\omega_{km} < 0$) terms,
+  \begin{equation}\label{eq:KB-neg-bound}
+    \langle f, K_{s,2}^{B,-}(\lambda) f\rangle \le \frac{3}{2\,d(s)} \int_0^{R_s} r^2 \beta_s(r) |f(r)|^2\dd r,
+  \end{equation}
+  uniformly in $\lambda > 0$.
+  \item Using $\frac{|\omega|}{\lambda^2+\omega^2} \le \frac{1}{2\lambda}$ and $\frac{\omega^2}{\lambda^2+\omega^2} \le 1$,
+  \begin{equation}\label{eq:elem-ceiling}
+    \langle f, K_{s,2}(\lambda) f\rangle
+    \le \int_0^{R_s} r^2\left(\nu_s(r) + \frac{3}{4\lambda}\beta_s(r)\right)|f(r)|^2\dd r.
+  \end{equation}
+  Whenever $M_\nu(s) := \sup_{r\in(0,R_s)}(r^2 \nu_s(r)) < 6$, every real $\ell = 2$ growing mode satisfies
+  \begin{equation}\label{eq:lam-up-elem}
+    \lambda \le \lambda_+^{\mathrm{elem}}(s) := \frac{\frac{3}{4}\sup_{r\in(0,R_s)}(r^2\beta_s(r))}{6 - M_\nu(s)}.
+  \end{equation}
+  Moreover, for every $s \in (0,1)$ and every $\ell \ge 0$, $\lim_{\lambda \to +\infty} \|K_{s,\ell}(\lambda)\|_{\mathcal{H}_\ell \to \mathcal{H}_\ell} = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), every negative term in \eqref{eq:KB} has $|m| = 2$, $p_{2,\pm 2} = \frac{3}{8}$, and $\frac{|m\omega_{km}|}{\lambda^2+\omega_{km}^2} \le \frac{2}{|\omega_{km}|} \le \frac{2}{d(s)}$.
+By Parseval's identity in $\theta_1$, $\sum_{k\in\Z} |a_{k,\pm 2}[f]|^2 = \frac{1}{T}\int_0^T |f(r(t))|^2\dd t$, and $p_{2,2} + p_{2,-2} = \frac{3}{4}$, so
+\begin{align*}
+  \langle f, K_{s,2}^{B,-}(\lambda) f\rangle
+  &\le \frac{3}{4}\cdot\frac{2}{d(s)}\cdot 2\pi \iint L T |\partial_L f_0|\left(\frac{1}{T}\int_0^T |f(r(t))|^2\dd t\right)\dd E\dd L \\
+  &= \frac{3}{2\,d(s)}\int_0^{R_s} r^2 \beta_s(r)|f(r)|^2\dd r.
+\end{align*}
+For (b), the same Parseval bound with $\frac{\omega^2}{\lambda^2+\omega^2} \le 1$ and $\frac{|2\omega|}{\lambda^2+\omega^2} \le \frac{1}{\lambda}$ gives \eqref{eq:elem-ceiling}; since $\int_0^\infty |f(r)|^2\dd r \le \frac{1}{6} N_2[f]$, \eqref{eq:lam-up-elem} follows immediately.
+For $\lim_{\lambda\to+\infty}\|K_{s,\ell}(\lambda)\| = 0$, the factorization of \eqref{eq:K-operator} through $Y_a$ ($a \in (s, 2-s)$) gives $\|K_{s,\ell}(\lambda)\| \le C(s)\lambda^{-1} \to 0$.
+\end{proof}
+
+\subsection{Blow-Up of the Resonant Form as \texorpdfstring{$\lambda \downarrow 0$}{lambda -> 0} and Infinitely Many Modes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:persistence}]
+Fix $s \in (0,1)$ and a compact subinterval $[A_1, A_2] \subset (0, R_s)$.
+For any $f \in C_c^\infty((0, R_s))$, retain only the resonant terms $(k, m) = (-1, 2)$ and $(1, -2)$ in $K_{s,2}^{B,+}(\lambda)$, drop all other nonnegative terms ($K_{s,2}^W(\lambda) \ge 0$ and the remaining terms of $K_{s,2}^{B,+}(\lambda)$), and apply \eqref{eq:KB-neg-bound} to $K_{s,2}^{B,-}(\lambda)$:
+\begin{multline}\label{eq:res-lower}
+  \langle f, K_{s,2}(\lambda) f\rangle
+  \ge \frac{3\pi}{2} \int_{A_1}^{A_2}\dd A \int_0^{h_0} \mathcal{J}(A,h)\, T(A,h)\, s C(s) L^{-s}(-E)_+ \\
+  \times \frac{2\omega_{-1,2}}{\lambda^2 + \omega_{-1,2}^2}\,|a_{-1,2}[f](A,h)|^2 \dd h - C_-(s)\|f\|_{L^2(0,R_s)}^2.
+\end{multline}
+On $[A_1, A_2] \times (0, h_0]$ (for small $h_0 > 0$), by \eqref{eq:Delta-minus-pi}, \eqref{eq:small-y}, and Proposition~\ref{prop:dDelta-dA}, the resonant frequency satisfies the uniform two-sided linear-in-$h$ bound
+\begin{equation}\label{eq:omega-linear}
+  0 < \kappa_- h \le \omega_{-1,2}(A, h) \le \kappa_+ h,
+\end{equation}
+while $\mathcal{J}(A,h) T(A,h) (-E)_+ (L/h)^{-s} \ge c_0 > 0$ uniformly.
+Moreover, as $h \to 0^+$, $a_{-1,2}[f](A, h) \to a_{-1,2}[f](A, 0^+) = \frac{2}{T(A,0)}\int_0^A \frac{f(r)}{\sqrt{2(\Psi_s(r) - \Psi_s(A))}}\dd r$ uniformly for $A \in [A_1, A_2]$.
+The Volterra transform $f \mapsto I_f(A) := \int_0^A \frac{f(r)}{\sqrt{2(\Psi_s(r) - \Psi_s(A))}}\dd r$ has strictly positive kernel; hence for any $n \in \N$, choosing $n$ disjoint intervals $(r_{2j-1}, r_{2j}) \subset (A_1, A_2)$ and non-negative bump functions $f_j \in C_c^\infty((r_{2j-1}, r_{2j}))$, the functions $I_{f_1}, \dots, I_{f_n}$ are linearly independent on $[A_1, A_2]$ (each $I_{f_j}$ vanishes on $[0, r_{2j-1}]$ and is strictly positive on $(r_{2j-1}, A_2]$).
+By compactness of the unit sphere of $V_n := \mathrm{span}\{f_1, \dots, f_n\} \subset \mathcal{H}_2$, there exist $c_n > 0$ and $h_0(n) > 0$ such that
+\begin{equation*}
+  \int_{A_1}^{A_2} |a_{-1,2}[f](A, h)|^2\dd A \ge c_n N_2[f] \qquad \forall\, f \in V_n,\; \forall\, h \in (0, h_0(n)].
+\end{equation*}
+Integrating the resonant multiplier over $h \in (0, h_0]$ using \eqref{eq:omega-linear}: for every $0 < \lambda < \sqrt{\kappa_-\kappa_+}\, h_0$, since $u \mapsto \frac{2u}{\lambda^2+u^2}$ is unimodal with maximum at $u = \lambda$, its minimum on $[\kappa_- h, \kappa_+ h]$ is attained at $\kappa_- h$ for $h \le \lambda/\sqrt{\kappa_-\kappa_+}$ and at $\kappa_+ h$ for $h \ge \lambda/\sqrt{\kappa_-\kappa_+}$.
+Substituting $x = \kappa_+ h/\lambda$ on $[\lambda/\sqrt{\kappa_-\kappa_+}, h_0]$ gives
+\begin{equation}\label{eq:h-blowup}
+  \int_0^{h_0} \frac{2\omega_{-1,2}}{\lambda^2 + \omega_{-1,2}^2}\, h^{-s}\dd h
+  \ge \lambda^{-s} \kappa_+^{s-1} \int_{\sqrt{\kappa_+/\kappa_-}}^{\kappa_+ h_0 / \lambda} \frac{2 x^{1-s}}{1 + x^2}\dd x
+  \ge c'\, \lambda^{-s} \longrightarrow +\infty \qquad (\lambda \downarrow 0).
+\end{equation}
+Since the negative term $C_-(s)\|f\|_{L^2}^2$ is bounded uniformly in $\lambda$, \eqref{eq:res-lower} and \eqref{eq:h-blowup} imply
+\begin{equation*}
+  \inf_{0 \neq f \in V_n} \frac{\langle f, K_{s,2}(\lambda) f\rangle}{N_2[f]} \longrightarrow +\infty \qquad (\lambda \downarrow 0).
+\end{equation*}
+By the min-max principle for compact self-adjoint operators, the $n$-th positive eigenvalue $\mu_n(\lambda)$ of $K_{s,2}(\lambda)$ satisfies $\mu_n(\lambda) \to +\infty$ as $\lambda \downarrow 0$, while $\mu_n(\lambda) \le \|K_{s,2}(\lambda)\| \to 0$ as $\lambda \to +\infty$ (Lemma~\ref{lem:ceiling}(b)).
+By continuity of $\mu_n(\lambda)$, there exists $\lambda_n(s) > 0$ with $\mu_n(\lambda_n(s)) = 1$, i.e.\ $1 \in \sigma(K_{s,2}(\lambda_n(s)))$.
+By analytic Fredholm theory on $\{\Ree\lambda > 0\}$, the real eigenvalues accumulate only at $0$, so they can be ordered $\lambda_1(s) \ge \lambda_2(s) \ge \dots > 0$ with $\lambda_n(s) \to 0$, proving (a) and (b).
+
+To prove (c), fix $a \in (s, 2-s)$.
+Because $\mathcal{K}$ is compact on $Y_a$ and $-\mathcal{T}$ generates a unitary group, the essential growth bound of $G_a(t)$ is $0$ (by Vidav--Voigt perturbation theory), and $\sigma(\mathcal{L}_a) \cap \{\Ree\lambda > \varepsilon\}$ is finite for every $\varepsilon > 0$ and consists solely of eigenvalues of finite algebraic multiplicity.
+Let $\Lambda_{\max} := \max\{\Ree\lambda : \lambda \in \sigma(\mathcal{L}_a)\} \ge \lambda_1(s) > 0$, let $\{\mu_1, \dots, \mu_r\}$ be the finite set of eigenvalues with $\Ree\mu_j = \Lambda_{\max}$, and let $P_{\max} = \sum_{j=1}^r P_{\mu_j}$ be the corresponding finite-rank Riesz projection.
+Every non-zero $h \in \operatorname{ran}(P_{\max})$ has non-zero potential $U_h \neq 0$ (since $(\mu_j + \mathcal{T})$ is injective on $Y_a$), and $\|(I - P_{\max}) G_a(t)\| \le C e^{(\Lambda_{\max}-\delta)t}$ for some $\delta > 0$.
+Because $C_c^\infty(\Omega) \subset X \cap Y_a$ is dense in $Y_a$ and $\operatorname{ran}(P_{\max})$ is finite-dimensional, there exists $g_0 \in C_c^\infty(\Omega)$ with $P_{\mu_1} g_0 \neq 0$ and $P_{\mu_j} g_0 = 0$ for $j \ge 2$ (in complexified $Y_a$, yielding $\|U_{G_a(t) g_0}\|_{\dotH} \ge c e^{\Lambda_{\max} t} \ge c e^{\lambda_1(s) t}$ for all large $t$; taking real part in real $Y_a$ yields $\limsup_{t\to+\infty} e^{-\lambda_1(s) t}\|U_{G_a(t)\Ree g_0}\|_{\dotH} > 0$).
+\end{proof}
+
+% ==============================================================================
+\section{Proof of Theorem~\ref{thm:asymptotics}(a)--(b): Sharp \texorpdfstring{$s \downarrow 0$}{s -> 0} Asymptotics and Complex Spectrum}
+\label{sec:asymp}
+% ==============================================================================
+
+\subsection{Exclusion of \texorpdfstring{$\ell = 0$}{l = 0} and Global Growth-Rate Bounds Across All \texorpdfstring{$\ell \ge 0$}{l >= 0}}
+
+\begin{proposition}[Unconditional $\ell = 0$ Exclusion]\label{prop:l0-excl}
+For every $s \in (0,1)$ and every $\lambda \in \C$ with $\Ree\lambda > 0$, $1 \notin \sigma(K_{s,0}(\lambda))$.
+\end{proposition}
+
+\begin{proof}
+Write $\lambda = \alpha + i\beta$ with $\alpha > 0$ and $\beta \in \R$.
+In the radial sector $\ell = 0$, only $m = 0$ occurs, so $K_{s,0}^B(\lambda) \equiv 0$, and \eqref{eq:KW} gives
+\begin{equation}\label{eq:re-im-W}
+  \langle f, K_{s,0}(\lambda) f\rangle
+  = 2\pi \sum_{k \neq 0} \iint L T W\,\frac{\omega_{k,0}^2(\omega_{k,0}^2 + \alpha^2 - \beta^2 - 2i\alpha\beta)}{|\lambda^2 + \omega_{k,0}^2|^2}\,|a_{k,0}[f]|^2\dd E\dd L.
+\end{equation}
+If $\beta \neq 0$ and $K_{s,0}(\lambda) f = f$, taking imaginary parts of \eqref{eq:re-im-W} yields
+\begin{equation*}
+  -2\alpha\beta \sum_{k\neq 0}\iint L T W\,\frac{\omega_{k,0}^2}{|\lambda^2+\omega_{k,0}^2|^2}\,|a_{k,0}[f]|^2\dd E\dd L = 0,
+\end{equation*}
+forcing $a_{k,0}[f] = 0$ for all $k \neq 0$ and hence $f = K_{s,0}(\lambda) f = 0$.
+
+If $\beta = 0$ ($\lambda = \alpha > 0$), we first bootstrap the associated radial eigenfunction $\hat g = (\alpha + \mathcal{T})^{-1}(-\mathcal{T}(W f))$ down to $X_{\mathrm{rad}} = Y_0^{\mathrm{rad}}$ for arbitrary $s \in (0,1)$.
+For any $a \in [0, s]$, integrating $\int_{|v|^2 < 2\Psi_s(r)} W L^a v_r^2\dd v \lesssim r^{a-s}$ gives $\|\mathcal{T}(W f)\|_{Y_a}^2 \lesssim \int_0^{R_s} r^{2+a-s}|f'(r)|^2\dd r$; at $a_0 = s$, this is $\lesssim N_0[f] < \infty$, so $-\mathcal{T}(W f) \in Y_s$ and $\hat g \in Y_s$.
+Whenever $\hat g \in Y_{a_n}$ ($a_n \in [0, s]$), the radial Poisson identity $r^2 f'(r) = \frac{1}{4\pi}\int_{B_r}\rho_{\hat g}\dd x$ (since $\lim_{r\to 0^+} r^2 f'(r) = 0$ for $f \in \mathcal{H}_0$) and Cauchy--Schwarz with $\mathcal{I}_{a_n}(\tau) \lesssim \tau^{-s-a_n}$ yield $|f'(r)| \lesssim \|\hat g\|_{Y_{a_n}} r^{-(1+s+a_n)/2}$, whence $r^{2+a_{n+1}-s}|f'(r)|^2 \lesssim r^{1-2s+a_{n+1}-a_n} \in L^1(0, R_s)$ whenever $a_{n+1} > a_n - 2(1-s)$.
+Iterating $a_{n+1} := \max(0,\, a_n - (1-s))$ reaches $a_N = 0$ in $N = \lceil s/(1-s)\rceil$ steps, proving $-\mathcal{T}(W f) \in X_{\mathrm{rad}}$ and $\hat g \in D(\mathcal{T}_0) \cap X_{\mathrm{rad}}$.
+
+Now decompose $\hat g = \hat g_+ + \hat g_-$ into its even and odd parts in $v_r$.
+Because $-\mathcal{T}(W f) = -W v_r f'(r)$ is odd in $v_r$, taking even and odd parts of $(\alpha + \mathcal{T})\hat g = -\mathcal{T}(W f)$ gives $\alpha\hat g_+ + \mathcal{T}\hat g_- = 0$ and $\alpha\hat g_- + \mathcal{T}\hat g_+ = -\mathcal{T}(W f)$, hence $\alpha^2\hat g_- - \mathcal{T}^2\hat g_- = -\alpha\mathcal{T}(W f)$ with $f = -\alpha^{-1} U_{\mathcal{T}\hat g_-}$.
+Taking the $X$-inner product with $\hat g_-$ yields $\alpha^2\|\hat g_-\|_X^2 + A_{\mathrm{rad}}[\hat g_-] = 0$, where $A_{\mathrm{rad}}[h] := \|\mathcal{T} h\|_X^2 - \int_{\R^3}|\nabla U_{\mathcal{T} h}|^2\dd x$.
+For every odd-in-$v_r$ function $h \in C_c^\infty(\Omega)$, set $\psi := h/(r v_r) \in C_c^\infty(\Omega)$.
+Because $\mathcal{T}(r v_r) = |v|^2 - r F_s(r)$ and $\mathcal{T}^2(r v_r) = -v_r(3 F_s + r F_s') = -r v_r(\rho_0 + F_s/r)$, expanding $|\mathcal{T}(r v_r\psi)|^2$ and integrating $\mathcal{T}((r v_r)\mathcal{T}(r v_r)|\psi|^2)$ to zero over $\Omega$ gives the Antonov--Kandrup--Sygnet identity \cite{Antonov1962,DoremusFeixBaumann1971,KandrupSygnet1985}:
+\begin{equation*}
+  \|\mathcal{T} h\|_X^2
+  = \iint_\Omega W^{-1} r^2 v_r^2 |\mathcal{T}\psi|^2\dd x\dd v
+    + \iint_\Omega W^{-1}\!\left(\rho_0(r) + \frac{F_s(r)}{r}\right)|h|^2\dd x\dd v.
+\end{equation*}
+Meanwhile, $\Delta U_{\mathcal{T} h} = \nabla\cdot\int v h\dd v$ implies $U_{\mathcal{T} h}'(r) = \int v_r h\dd v$, and since $L$ is independent of $v_r$, integrating by parts in $v_r$ yields $\int W v_r^2\dd v = \int (-v_r\partial_{v_r} f_0)\dd v = \rho_0(r)$ for every $s \in [0,1)$; Cauchy--Schwarz therefore gives $\int_{\R^3}|\nabla U_{\mathcal{T} h}|^2\dd x \le \iint_\Omega W^{-1}\rho_0(r)|h|^2\dd x\dd v$.
+Thus $A_{\mathrm{rad}}[h] \ge \iint_\Omega W^{-1}\frac{F_s(r)}{r}|h|^2\dd x\dd v \ge 0$.
+Because the Hamiltonian flow $\Phi_t$ is complete on $\Omega = \{E < 0, L > 0\}$, $C_c^\infty(\Omega)$ is a core for $\mathcal{T}_0$ on $X$, so $A_{\mathrm{rad}}[\hat g_-] \ge 0$, forcing $\hat g_- = 0$ and hence $f = 0$.
+\end{proof}
+
+\begin{proposition}[Global Growth-Rate Bounds Across the Open Right Half-Plane]\label{prop:global-bounds}
+There exist constants $s_0 \in (0, 1/4]$ and $C_1, C_2, C_3 > 0$ such that for all $s \in (0, s_0)$, all $\ell \ge 1$, and all $\lambda = \alpha + i\beta \in \C$ with $\alpha > 0$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item The operator norms of the anisotropy and isotropic-type response operators satisfy
+  \begin{equation}\label{eq:KB-KW-norms}
+    \|K_s^B(\lambda)\|_{\dotH\to\dotH} \le \frac{C_1 s}{\alpha},
+    \qquad
+    \|K_s^W(\lambda)\|_{\dotH\to\dotH} \le \frac{C_2^2}{\alpha\,|\lambda|} + \frac{C_3\, e^{-1/(4s)}}{\alpha}.
+  \end{equation}
+  \item Every eigenmode $K_{s,\ell}(\lambda) f = f$ ($N_\ell[f] = 1$) satisfies the exact real energy identity
+  \begin{multline}\label{eq:global-energy-id}
+    \bigl(N_\ell[f] - P_s[f]\bigr)
+    + 2\pi \sum_{k,m} p_{\ell,m} \iint L T W\,\frac{|\lambda|^2(|\lambda|^2 + \omega_{km}^2)}{|\lambda^2+\omega_{km}^2|^2}\,|a_{k,m}[f]|^2\dd E\dd L \\
+    = 2\pi \sum_{k,m} p_{\ell,m} \iint L T |\partial_L f_0|\,\frac{m\omega_{km}(\omega_{km}^2 + \alpha^2 - 3\beta^2)}{|\lambda^2+\omega_{km}^2|^2}\,|a_{k,m}[f]|^2\dd E\dd L.
+  \end{multline}
+  \item Consequently, for every $\ell \ge 1$, whenever $1 \in \sigma(K_{s,\ell}(\lambda))$: globally across $\{\Ree\lambda > 0\}$, $\alpha = O(s^{1/3})$; on any bounded frequency strip $|\beta| \le R$, $\alpha = O_R(\sqrt{s})$; and in any proper sector $|\beta| \le M\alpha$, $\alpha = O_M(s)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), fix $a = 1 \in (s, 2-s)$ (valid for $s \in (0, 1/4]$).
+From \eqref{eq:gradv-f0}, the angular coupling $\mathcal{K}_B U := -s C(s)(-E)_+ r^2 L^{-s-2}(v_\perp \cdot \nabla_\perp U)$ satisfies $\|\mathcal{K}_B U\|_{Y_1} \le C_B s\|U\|_{\dotH}$ uniformly for $s \in (0, 1/4]$, while $\|(\lambda + \mathcal{T})^{-1}\|_{Y_1\to Y_1} \le \alpha^{-1}$ (as $-\mathcal{T}$ is skew-adjoint on $Y_1$) and $\|g \mapsto U_g\|_{Y_1\to\dotH} \le C_U$ uniformly for $s \in (0, 1/4]$.
+Factoring $K_s^B(\lambda)$ through $Y_1$ gives the first estimate in \eqref{eq:KB-KW-norms}.
+
+For $K_s^W(\lambda)$, set $\delta_s := e^{-1/s}$ and partition $\Omega = \Omega_{\le \delta_s} \cup \Omega_{> \delta_s}$ along the flow-invariant surface $L = \delta_s$, splitting $K_s^W(\lambda) = K_{s,\le\delta_s}^W(\lambda) + K_{s,>\delta_s}^W(\lambda)$.
+On $\Omega_{>\delta_s}$, we have $W = C(s) L^{-s} \le e\, C(s)$ uniformly in $s \in (0, 1/4]$, so for every $U \in C_c^\infty(\R^3)$ (dense in $\dotH$), $\mathbf{1}_{L>\delta_s} W U \in D(\mathcal{T}_0)$ with $\|\mathbf{1}_{L>\delta_s}\mathcal{T}(W U)\|_X^2 = \iint_{L>\delta_s} W |v\cdot\nabla U|^2\dd x\dd v \le C_2^2\|U\|_{\dotH}^2$.
+Using $(\lambda+\mathcal{T})^{-1}\mathcal{T} = \lambda^{-1}\mathcal{T} - \lambda^{-1}\mathcal{T}(\lambda+\mathcal{T})^{-1}\mathcal{T}$, oddness of $v\cdot\nabla U$ under $v \mapsto -v$ (which preserves $\Omega_{>\delta_s}$ and makes $\iint_{L>\delta_s}\overline{V}\mathcal{T}(W U)\dd x\dd v = 0$), and skew-adjointness of $\mathcal{T}$ on $L^2(\Omega_{>\delta_s}, W^{-1}\dd x\dd v)$:
+\begin{equation*}
+  \langle V, K_{s,>\delta_s}^W(\lambda) U\rangle_{\dotH}
+  = -\frac{1}{\lambda}\bigl\langle \mathbf{1}_{L>\delta_s}\mathcal{T}(W V),\, (\lambda+\mathcal{T})^{-1}(\mathbf{1}_{L>\delta_s}\mathcal{T}(W U))\bigr\rangle_X,
+\end{equation*}
+giving $\|K_{s,>\delta_s}^W(\lambda)\|_{\dotH\to\dotH} \le C_2^2/(\alpha|\lambda|)$.
+On $\Omega_{\le\delta_s}$, factoring through $Y_1$ gives $\|\mathbf{1}_{L\le\delta_s} W v\cdot\nabla U\|_{Y_1}^2 = C(s)\iint_{L\le\delta_s} L^{1-s}|v\cdot\nabla U|^2\dd x\dd v \le C'\delta_s^{1-s}\|U\|_{\dotH}^2 \le C' e^{-1/(2s)}\|U\|_{\dotH}^2$ and $\|\mathbf{1}_{L\le\delta_s} W L^{-1} V\|_{Y_1} \le C''\|V\|_{\dotH}$ (Section~\ref{sec:dichotomy}, Step~1 at $a=1$), whence $\|K_{s,\le\delta_s}^W(\lambda)\| \le C_3 e^{-1/(4s)}/\alpha$ on $\dotH$.
+Summing the two pieces proves the second estimate in \eqref{eq:KB-KW-norms}.
+
+For (b), divide $\langle f, (I - K_{s,\ell}(\lambda)) f\rangle = 0$ by $\lambda$, take real parts, and multiply by $|\lambda|^2/\alpha > 0$.
+Using $\frac{1}{\lambda}(1 - \frac{\omega^2}{\lambda^2+\omega^2}) = \frac{\lambda}{\lambda^2+\omega^2}$, $\Ree(\frac{\lambda}{\lambda^2+\omega^2}) = \frac{\alpha(|\lambda|^2+\omega^2)}{|\lambda^2+\omega^2|^2}$, and $\frac{|\lambda|^2}{\alpha}\Ree(\frac{1}{\lambda(\lambda^2+\omega^2)}) = \frac{1}{\alpha}\Ree(\frac{\bar\lambda}{\lambda^2+\omega^2}) = \frac{\omega^2 + \alpha^2 - 3\beta^2}{|\lambda^2+\omega^2|^2}$ yields \eqref{eq:global-energy-id} identically.
+
+For (c), suppose $1 \in \sigma(K_{s,\ell}(\lambda))$ with $N_\ell[f] = 1$.
+If $\alpha \le 4 C_3 e^{-1/(4s)}$, all stated bounds hold trivially.
+Otherwise $\alpha > 4 C_3 e^{-1/(4s)}$, so the second term of $\|K_s^W(\lambda)\|$ in \eqref{eq:KB-KW-norms} is $< \frac{1}{4}$.
+If $|\lambda| \ge 4 C_2^2/\alpha$, then $\|K_s^W(\lambda)\| < \frac{1}{2}$, hence $\|K_s^B(\lambda)\| > \frac{1}{2}$ and $\alpha < 2 C_1 s$.
+Otherwise $|\lambda| < 4 C_2^2/\alpha$.
+By \eqref{eq:global-energy-id} and \eqref{eq:KB-KW-norms}, the right-hand side of \eqref{eq:global-energy-id} is at most $\frac{|\lambda|}{\alpha}\|K_s^B(\lambda)\| \le \frac{C_1 s |\lambda|}{\alpha^2}$.
+For $\ell \ge 2$, the left-hand side of \eqref{eq:global-energy-id} is at least $N_\ell[f] - P_s[f] \ge 1 - \frac{M_\nu(s)}{6} \ge c_1 > 0$ uniformly for small $s$.
+For $\ell = 1$, conservation of total momentum ($\lambda^2\int_{\R^3} x\,\rho_{\hat g}\dd x = 0$ for $\Ree\lambda > 0$, from testing $(\lambda+\mathcal{T})\hat g = \nabla U_{\hat g}\cdot\nabla_v f_0$ against $x$ and $v$) implies zero dipole moment, so $f(r) = 0$ for all $r \ge R_s$ and $f \in H^1_0(0, R_s)$.
+Writing $f = F_s\phi$ ($\phi(R_s) = 0$) and using $-(r^2 F_s')' + 2F_s = r^2\nu_s F_s + s r^{1-s}\Psi_s^p > r^2\nu_s F_s$ yields $N_1[f] - P_s[f] \ge \int_0^{R_s} r^2 F_s^2 |\phi'|^2\dd r$.
+Applying Lemma~\ref{lem:hardy} on $(0, R_s)$ with $w = r^2\nu_s F_s^2 \asymp r^{4-3s}$ and $p = r^2 F_s^2 \asymp r^{4-2s}$ (with $F_s(R_s) > 0$) gives $B = \sup_{x\in(0,R_s)}(\int_0^x w)(\int_x^{R_s} p^{-1}) \le C_0 < \infty$ uniformly for $s \in [0, 1/4]$, hence $P_s[f] \le 4 C_0(N_1[f] - P_s[f])$ and a uniform spectral gap
+\begin{equation}\label{eq:dipole-gap}
+  N_1[f] - P_s[f] \ge c_{\mathrm{dip}} := \frac{1}{1 + 4 C_0} > 0 \qquad \forall\, f \in H^1_0(0, R_s),\; N_1[f] = 1.
+\end{equation}
+Thus for every $\ell \ge 1$, $\min(c_1, c_{\mathrm{dip}}) \le \frac{C_1 s |\lambda|}{\alpha^2}$, yielding $\alpha = O(s^{1/3})$ globally (from $|\lambda| < 4 C_2^2/\alpha$), $\alpha = O_R(\sqrt{s})$ for $|\beta| \le R$, and $\alpha = O_M(s)$ for $|\beta| \le M\alpha$.
+\end{proof}
+
+\subsection{Sectoral Complex Exponential Law Across All \texorpdfstring{$\ell \ge 0$}{l >= 0}}
+\label{subsec:sectoral}
+
+We collect the two exact algebraic inequalities governing complex modes and the uniform high-$\ell$ resonance estimate.
+
+\begin{lemma}[Exact Sectoral Denominator and Complex Resonant Domination]\label{lem:complex-algebra}
+Let $\lambda = \alpha + i\beta$ with $\alpha > 0$ and $\beta \in \R$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item If $|\beta| \le M\alpha$ ($M = \tan\theta_0 \ge 0$), then for every $\omega \in \R$,
+  \begin{equation}\label{eq:sectoral-denom}
+    |\lambda^2 + \omega^2| \ge \frac{2}{\sqrt{M^2 + 4}}\,(\omega^2 + \alpha^2).
+  \end{equation}
+  \item For every $\omega > 0$ and arbitrary $\beta \in \R$ (with no sector restriction),
+  \begin{equation}\label{eq:magic-complex-domination}
+    \frac{\omega(\omega^2 + \alpha^2 - 3\beta^2)}{|\lambda^2 + \omega^2|^2} \le \frac{\omega}{\omega^2 + \alpha^2}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), set $y := \omega^2/\alpha^2 \ge 0$ and $t := \beta/\alpha \in [-M, M]$.
+The polynomial identity (verified over $\mathbb{Q}$ in Check~5 of \texttt{check.py})
+\begin{equation*}
+  (t^2 + 4)\bigl[(y + 1 - t^2)^2 + 4t^2\bigr] - 4(y + 1)^2 = t^2(y - t^2 - 3)^2 \ge 0
+\end{equation*}
+gives $|\lambda^2 + \omega^2|^2 / \alpha^4 \ge \frac{4}{M^2 + 4}(y + 1)^2$, and taking square roots yields \eqref{eq:sectoral-denom}.
+For (b), set $A := \omega^2 + \alpha^2 > 0$ and $B := \beta^2 \ge 0$.
+Then $|\lambda^2 + \omega^2|^2 = (A - B)^2 + 4\alpha^2 B$, so
+\begin{equation*}
+  (A - 3B)A - |\lambda^2 + \omega^2|^2 = -AB - B^2 - 4\alpha^2 B = -B(\omega^2 + 5\alpha^2 + \beta^2) \le 0.
+\end{equation*}
+Dividing by $A|\lambda^2 + \omega^2|^2 > 0$ and multiplying by $\omega > 0$ gives \eqref{eq:magic-complex-domination}.
+\end{proof}
+
+\begin{lemma}[Orbit-Average Decay, Quantitative Precession Monotonicity, and Uniform High-$\ell$ Exclusion]\label{lem:high-ell}
+Let $M = \tan\theta_0 \ge 0$ and $d > 0$ be fixed.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item For every $\ell \ge 1$, $f \in \mathcal{H}_\ell$, and $r > 0$,
+  \begin{equation}\label{eq:Linf-Hell}
+    |f(r)|^2 \le \frac{N_\ell[f]}{r\sqrt{\ell(\ell+1)}},
+    \qquad \int_0^\infty r^2 |f(r)|^6\dd r \le \frac{N_\ell[f]^3}{\ell^4}.
+  \end{equation}
+  Consequently, uniformly for $s \in [0, 1/4]$ and every bound orbit $(A, h)$ ($E(A,h) < 0$),
+  \begin{equation}\label{eq:orb-avg-decay}
+    |a_{k,m}[f](A, h)|^2 \le \frac{1}{T}\int_{-T/2}^{T/2} |f(r(t))|^2\dd t
+    \le \frac{C\, N_\ell[f]}{A\,\ell^{4/3}}\, h^{-1/3}(1-h)^{-1/3}.
+  \end{equation}
+  \item There exist constants $c_5 > 0$ and $s_0 \in (0, 1/4]$ such that for all $s \in [0, s_0]$ and every bound orbit $(A, h)$ ($E(A,h) < 0$),
+  \begin{equation}\label{eq:dDelta-quant}
+    \partial_A \Delta_s(A, h) \ge c_5 A^{1-s} h,
+    \qquad \Delta_s(A, h) - \pi \le C_0 h.
+  \end{equation}
+  \item There exist $\ell_0 = \ell_0(M, d) \in \N$ and $s_1 = s_1(M, d) > 0$ such that for all $s \in (0, s_1)$, all $\ell \ge \ell_0$, and all $\lambda = \alpha + i\beta$ with $|\beta| \le M\alpha$ and $\alpha \ge e^{-d/s}$, one has $1 \notin \sigma(K_{s,\ell}(\lambda))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), integrating $\frac{\dd}{\dd\rho}(\rho|f(\rho)|^2) = |f(\rho)|^2 + 2\rho\Ree(\overline{f(\rho)}f'(\rho))$ over $(r, \infty)$ yields
+\begin{equation*}
+  r|f(r)|^2 = -\int_r^\infty |f|^2\dd\rho - 2\int_r^\infty \rho\Ree(\bar f f')\dd\rho
+  \le \frac{1}{\sqrt{\ell(\ell+1)}}\int_0^\infty \bigl(\rho^2|f'|^2 + \ell(\ell+1)|f|^2\bigr)\dd\rho,
+\end{equation*}
+and $\int_0^\infty r^2|f|^6\dd r \le (\sup r|f|^2)^2\int_0^\infty |f|^2\dd r \le N_\ell[f]^3/\ell^4$.
+Substituting $r = A\sqrt{y}$ ($y \in [b, 1]$, $b = h^2$) and using $A/(T\sqrt{\widetilde G_A}) \le C$ uniformly for $s \in [0, 1/4]$, H\"older's inequality with exponents $(3, 3/2)$ gives
+\begin{equation*}
+  \frac{1}{T}\int_{-T/2}^{T/2} |f(r(t))|^2\dd t
+  \le C\left(\int_b^1 y|f(A\sqrt{y})|^6\dd y\right)^{1/3}
+       \left(\int_b^1 \frac{y^{-1/2}\dd y}{(1-y)^{3/4}(y-b)^{3/4}}\right)^{2/3}.
+\end{equation*}
+Changing variable $r = A\sqrt{y}$ in the first factor yields $\bigl(\frac{2}{A^4}\int_{hA}^A r^3|f|^6\dd r\bigr)^{1/3} \le \frac{2^{1/3} N_\ell[f]}{A\ell^{4/3}}$; splitting the second integral at $(1+b)/2$ yields $\le C' b^{-1/6}(1-b)^{-1/3} \le C'' h^{-1/3}(1-h)^{-1/3}$, proving \eqref{eq:orb-avg-decay}.
+
+For (b), differentiating \eqref{eq:T-Delta} as in Proposition~\ref{prop:dDelta-dA} gives
+\begin{equation*}
+  A\,\partial_A\Delta_s(A, h)
+  = \int_0^{\pi/2} \left(\frac{\widetilde Q_A(b)}{\widetilde G_A(b,y)}\right)^{3/2}
+    \frac{y\,\widetilde Q_A(y)}{(y-b)\widetilde Q_A(b)}
+    \Bigl(A\partial_A\ln\widetilde Q_A(b) - A\partial_A\ln\widetilde Q_A(y)\Bigr)\dd\psi.
+\end{equation*}
+For any bound orbit with $b > 1/8$, $E(A,h) < 0$ implies $\Psi_s(A) > \frac{1}{8}\widetilde Q_A(1/8) \ge c' > 0$, keeping $A \le R_s - \eta_0$ uniformly bounded away from $R_s$.
+On $(0, R_s - \eta_0]$, $-\mu_s'(r) \asymp r^{1-s}$ holds uniformly for $s \in [0, 1/4]$ (by Lemma~\ref{lem:emden-fowler} and \eqref{eq:near-zero}), so $A\partial_A\ln\widetilde Q_A(b) - A\partial_A\ln\widetilde Q_A(y) \ge c_4'(1-b) A^{2-s}$ on $y \in [(1+b)/2, 1]$, cancelling $y-b \le 1-b$.
+For $b \le 1/8$ (arbitrary $A \in (0, R_s)$) and $y \in [1/4, 3/4]$, we have $\sqrt{b} < 0.36 < 0.5 \le \sqrt{y}$, so $A t \le R_s/2$ on $t \in [0.36, 0.5]$, giving $\mu_s(At_1) - \mu_s(At_2) \ge c_4 A^{2-s}$ for $t_1 \in [0.36, 0.43]$ and $t_2 \in [0.5, 1]$ while $\dd\psi = h\dd\alpha/y(\alpha) \asymp h\dd\alpha$.
+Integrating over $\psi$ yields $\partial_A\Delta_s \ge c_5 A^{1-s} h$.
+For the upper bound in \eqref{eq:dDelta-quant}, Proposition~\ref{prop:dDelta-dA} gives $(\Delta_s(A,h)-\pi)/h \le (\Delta_s(A_{\max}(h),h)-\pi)/h$, which is $\le 2\pi$ for $h \ge 1/2$ and bounded uniformly by $C_0$ for $h \in (0, 1/2]$ via \eqref{eq:Delta-minus-pi}, \eqref{eq:small-y}, and $y(\alpha)^{-s/2} \le (\sin\alpha)^{-s} \in L^1(0, \pi/2)$.
+
+For (c), suppose $K_{s,\ell}(\lambda) f = f$ with $N_\ell[f] = 1$, $\ell \ge 6$, $|\beta| \le M\alpha$, and $\alpha \ge e^{-d/s}$.
+By \eqref{eq:sectoral-denom}, the $B$-multiplier on the right-hand side of \eqref{eq:global-energy-id} satisfies
+\begin{equation}\label{eq:sectoral-B-bound}
+  \left|\frac{m\omega_{km}(\omega_{km}^2 + \alpha^2 - 3\beta^2)}{|\lambda^2+\omega_{km}^2|^2}\right|
+  \le C_M \frac{|m|\,|\omega_{km}|}{\omega_{km}^2 + \alpha^2},
+  \qquad C_M := \frac{(1 + 3M^2)(M^2 + 4)}{4}.
+\end{equation}
+On the left-hand side of \eqref{eq:global-energy-id}, $N_\ell[f] - P_s[f] \ge (1 - M_\nu(s)/42) \ge \frac{3}{4}$ for small $s$.
+We partition the right-hand side of \eqref{eq:global-energy-id} into three pieces:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Radial-orbit resonance $k = -m/2$ (even $\ell$, $m \neq 0$):}
+  By \eqref{eq:magic-complex-domination}, the complex multiplier is dominated by $|m|\,|\omega_{-m/2,m}|/(\omega_{-m/2,m}^2 + \alpha^2)$ with $\alpha \ge e^{-d/s}$.
+  As in Check~2, its $s \downarrow 0$ upper bound is bounded uniformly in $\ell \ge 6$ by $C(d)/(2\ell+1)$ (using $G_\ell(r,r') \le \frac{9}{2\ell+1} G_4(r,r')$), which is $< \frac{1}{4}$ for $\ell \ge \ell_1(d)$.
+
+  \item \emph{Non-resonant harmonics with $|\omega_{km}| \ge \delta_1$:}
+  Fix a universal constant $\delta_1 \in (0, \pi/(2 T_{\max}))$.
+  For every $(k, m)$ with $|\omega_{km}| \ge \delta_1$, \eqref{eq:sectoral-B-bound} gives $\le C_M |m|/\delta_1 \le C_M\ell/\delta_1$; by Parseval's identity in $\theta_1$ and $\int_0^{R_s}|f|^2\dd r \le N_\ell[f]/(\ell(\ell+1))$, their total sum is at most $\frac{C_M \sup(r^2\beta_s)}{\delta_1(\ell+1)} = O_M(s/\ell)$.
+
+  \item \emph{Interior resonances $k \neq -m/2$ with $|\omega_{km}| < \delta_1$:}
+  Set $\Theta(A, h) := m\Delta_s(A, h)$, so $T\omega_{km} = 2k\pi + \Theta$ satisfies $|2k\pi + \Theta| < \delta_1 T_{\max} < \frac{\pi}{2}$.
+  Since $k \neq -m/2$, $|2k\pi + m\pi| \ge \pi$, forcing $|m|(\Delta_s(A, h) - \pi) > \frac{\pi}{2}$ and hence $h \ge c_1'/|m| \ge c_1'/\ell$ by \eqref{eq:dDelta-quant}.
+  Write $\frac{|m|\,|\omega_{km}|}{\omega_{km}^2 + \alpha^2} = \frac{|m|\,T\,|2k\pi + \Theta|}{(2k\pi + \Theta)^2 + (T\alpha)^2}$, and partition $A \in (0, A_{\max}(h))$ into dyadic shells $J_j := (R_s 2^{-j-1}, R_s 2^{-j}] \cap (0, A_{\max}(h))$ ($j \ge 0$).
+  On $J_j$, we have $T \asymp A^{s/2} \ge c 2^{-js/2}$, $\mathcal{J} T \lesssim A^{3-s}$, $L^{-s} \lesssim h^{-s} A^{-2s + s^2/2}$, and $|\partial_A\Theta| = |m|\partial_A\Delta_s \ge c_5 |m| A^{1-s} h$ (cancelling $|m|$ identically!).
+  Combined with \eqref{eq:orb-avg-decay}, the $A$-factor is $A^{1 - \frac{3}{2}s + \frac{1}{2}s^2} \le C 2^{-j/2}$ (for $s \le 1/4$).
+  Changing variable from $A \in J_j$ to $\Theta = m\Delta_s(A, h)$, the image of $J_j$ has length at most $|m|(\Delta_s(A_{\max}(h), h) - \pi) \le C_0 |m| h$, so it intersects at most $1 + \frac{C_0 |m| h}{2\pi}$ resonant intervals $|2k\pi + \Theta| < \delta_1 T_{\max}$, each contributing at most $\int_{|\theta|<\delta_1 T_{\max}}\frac{|\theta|\dd\theta}{\theta^2 + (c 2^{-js/2}\alpha)^2} \le \frac{2d}{s} + j s\ln 2 + C$.
+  Summing over $j \ge 0$ (which cancels $s$ against $1/s$), integrating over $h \in [c_1'/\ell, 1]$ against $(1 + \frac{C_0|m|h}{2\pi}) h^{-4/3-s}(1-h)^{-1/3}$, and summing $\sum_m p_{\ell,m} \le 1$ yields
+  \begin{align*}
+    \text{Interior sum}
+    &\le \frac{C_1(M, d)}{\ell^{4/3}} \int_{c_1'/\ell}^1 \bigl(1 + \ell h\bigr) h^{-4/3-s}(1-h)^{-1/3}\dd h \\
+    &\le C_2(M, d)\left(\frac{1}{\ell^{1-s}} + \frac{1}{\ell^{1/3}}\right)
+    \le \frac{2 C_2(M, d)}{\ell^{1/3}},
+  \end{align*}
+  which is $< \frac{1}{4}$ for all $\ell \ge \ell_0(M, d)$ uniformly in $s \in (0, 1/4]$.
+\end{enumerate}
+Summing (i)--(iii) yields a right-hand side $< \frac{3}{4} \le N_\ell[f] - P_s[f]$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotics}(a)]
+Fix $\theta_0 \in [0, \pi/2)$ and $M = \tan\theta_0$.
+Proposition~\ref{prop:l0-excl} excludes $\ell = 0$ unconditionally, and Proposition~\ref{prop:global-bounds}(c) establishes all global growth-rate bounds.
+
+\textbf{Step 1: Lower bound $\liminf_{s\downarrow 0} s\ln\gamma_{\mathrm{real}}(s) \ge -c_*$.}
+Fix any even $\ell \ge 2$ and any $c > \ln(1 + 1/\Lambda_\ell)$.
+Choose $0 \neq f \in C_c^\infty((0, R_0))$ with $(1 - p_{\ell,0}) S[f] / (N_\ell[f] - P[f] + p_{\ell,0} H[f]) > (e^c - 1)^{-1}$, and set $\lambda(s) := e^{-c/s}$.
+In \eqref{eq:KW}, every $(k, m) \neq (0, 0)$ has $\omega_{km} \neq 0$ a.e.\ on $\Omega_0$, so $\frac{\omega_{km}^2}{\lambda(s)^2 + \omega_{km}^2} \to 1$ a.e., whereas the $(0, 0)$ term vanishes identically; by dominated convergence,
+\begin{equation}\label{eq:KW-limit}
+  \langle f, K_{s,\ell}^W(e^{-c/s}) f\rangle \xrightarrow{s \downarrow 0} P[f] - p_{\ell, 0} H[f].
+\end{equation}
+In \eqref{eq:KB}, for every non-resonant $(k, m)$ with $k \neq -m/2$ and $m \neq 0$, either $|\omega_{km}|$ is bounded away from $0$ (giving an $O(s)$ contribution by Parseval) or $\omega_{km}$ vanishes along a smooth interior curve $A = A_*(h)$ strictly inside $\{A \ge A_1(\ell),\, h \ge h_1(\ell)\}$ (where $|\partial_L f_0| = O(s)$ and $\partial_A\omega_{km} \neq 0$ by \eqref{eq:dDelta-quant}).
+Since $f \in C_c^\infty((0, R_0))$, $A \mapsto |a_{k,m}[f](A,h)|^2$ is $C^1$ in $A$, so the oddness of $\frac{\omega}{\lambda^2+\omega^2}$ around $\omega = 0$ cancels the logarithmic divergence and leaves an $O(s)$ principal-value integral.
+For each radial-orbit resonance $k = -m/2$ ($m \neq 0$ even), we have $\omega_{-m/2,m} = \frac{m(\Delta_s - \pi)}{T} = \alpha_{s,m}(A, L) L$ with $\alpha_{s,m}(A, L) \to \frac{2|m|c_0(A)}{T_0(A,0)}$ as $(s, L) \to (0, 0)$, and $a_{-m/2,m}[f](A, 0^+) = \frac{2}{T_0(A,0)} I_f(A)$ (independent of even $m \neq 0$ since $e^{im\pi} = +1$).
+On $L \in (0, L_0)$ (the region $L \ge L_0$ being $O(s)$), substituting $x = \alpha_{s,m} L / \lambda(s)$ yields
+\begin{equation*}
+  s\int_0^{L_0} L^{-s}\frac{|m|\alpha_{s,m} L}{\lambda(s)^2 + \alpha_{s,m}^2 L^2}\dd L
+  = \frac{|m|}{\alpha_{s,m}}\left(\frac{\lambda(s)}{\alpha_{s,m}}\right)^{-s} s\int_0^{\alpha_{s,m} L_0/\lambda(s)} \frac{x^{1-s}}{1+x^2}\dd x
+  \xrightarrow{s\downarrow 0} \frac{T_0(A,0)}{2 c_0(A)}\,(e^c - 1).
+\end{equation*}
+Summing over even $m \neq 0$ ($\sum_{m\neq 0\text{ even}} p_{\ell,m} = 1 - p_{\ell,0}$) against $2\pi C(0)\,T_0\Psi_0 F_0(2 I_f / T_0)^2$ gives
+\begin{equation}\label{eq:KB-res-limit}
+  \langle f, K_{s,\ell}^B(e^{-c/s}) f\rangle \xrightarrow{s \downarrow 0} (e^c - 1)(1 - p_{\ell,0})\,S[f].
+\end{equation}
+Combining \eqref{eq:KW-limit} and \eqref{eq:KB-res-limit} gives $\lim_{s\downarrow 0}\langle f, K_{s,\ell}(e^{-c/s}) f\rangle > N_\ell[f]$.
+Thus for small $s$, the top eigenvalue of $K_{s,\ell}(e^{-c/s})$ exceeds $1$, yielding by continuity (Lemma~\ref{lem:ceiling}(b)) a real growing mode $\lambda_*(s) > e^{-c/s}$.
+Since $c > \ln(1 + 1/\Lambda_\ell)$ and even $\ell \ge 2$ were arbitrary, $\liminf_{s\downarrow 0} s\ln\gamma_{\mathrm{real}}(s) \ge -c_*$.
+
+\textbf{Step 2: Upper bound $\limsup_{s\downarrow 0} s\ln\gamma_{\theta_0}(s) \le -c_*$ and exclusion of $\ell = 1$ and odd $\ell \ge 3$.}
+Fix any $d < c_* = \ln(1 + 1/\Lambda_*)$.
+By Lemma~\ref{lem:high-ell}(c), no $\ell \ge \ell_0(M, d)$ admits a sectoral mode with $\alpha \ge e^{-d/s}$ for small $s$.
+Fix any $\ell \in \{1, \dots, \ell_0 - 1\}$ and suppose for contradiction that along a sequence $s_j \downarrow 0$ there exist $\lambda_j = \alpha_j + i\beta_j$ with $|\beta_j| \le M\alpha_j$, $\alpha_j \ge e^{-d/s_j}$, and $f_j \in \mathcal{H}_\ell$ with $N_\ell[f_j] = 1$ solving $K_{s_j,\ell}(\lambda_j) f_j = f_j$.
+By Proposition~\ref{prop:global-bounds}(c), $\lambda_j \to 0$.
+Pass to a subsequence with $f_j \rightharpoonup f$ weakly in $\mathcal{H}_\ell$ (and hence strongly in $L^2((0, R_0))$).
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Dipole sector $\ell = 1$:}
+  By \eqref{eq:dipole-gap}, $N_1[f_j] - P_{s_j}[f_j] \ge c_{\mathrm{dip}} > 0$ uniformly.
+  Since every $\ell = 1$ harmonic satisfies $|\omega_{k,\pm 1}| \ge d_1 > 0$, \eqref{eq:sectoral-B-bound} makes the right-hand side of \eqref{eq:global-energy-id} $O_M(s_j) \to 0$, contradicting $c_{\mathrm{dip}} > 0$.
+
+  \item \emph{Odd $\ell \in [3, \ell_0 - 1]$:}
+  Every non-resonant harmonic $(k, m)$ ($m$ odd) either has $|\omega_{km}|$ bounded away from $0$ (giving $O_M(s_j)$) or vanishes along a unique smooth curve $A = A_*(h)$ strictly inside a compact set $K_\ell \subset \{A \ge A_1(\ell),\, h \ge h_1(\ell)\}$ where $L \ge L_1(\ell) > 0$, $|\partial_L f_0| = O(s_j)$, and $\partial_A\omega_{km} \neq 0$.
+  Since $N_\ell[f_j] = 1$, $f_j$ is uniformly $C^{1/2}$-H\"older continuous on $[A_1 h_1, R_{s_j}]$, so $A \mapsto |a_{k,m}[f_j](A,h)|^2$ is uniformly $C^{1/2}$ in $A$ on $K_\ell$.
+  By Lemma~\ref{lem:complex-algebra}(a) and the oddness of $\frac{\omega(\omega^2+\alpha^2-3\beta^2)}{|\lambda^2+\omega^2|^2}$ in $\omega$, changing variable to $\omega = \omega_{km}(A, h)$ and splitting the weight $g_j(\omega) = g_j(0) + O(|\omega|^{1/2})$ cancels the symmetric logarithmic divergence at $\omega = 0$ (since $|\omega|^{1/2}/|\omega| \in L^1$), while near the upper boundary $A = A_{\max}(h)$ where $E = 0$ the linear vanishing $(-E)_+ \lesssim \omega_+(h) - \omega$ makes $g_j(0) \lesssim \omega_+(h)$ and keeps the asymmetric tail $O(\omega_+(h)\ln(\varepsilon_0/\omega_+(h)))$ uniformly bounded.
+  Hence every interior resonance contributes $O_{\ell, M}(s_j) \to 0$, contradicting $N_\ell[f_j] - P_{s_j}[f_j] \ge 1 - M_\nu(s_j)/12 \ge \frac{1}{2}$ in \eqref{eq:global-energy-id}.
+
+  \item \emph{Even $\ell \in [2, \ell_0 - 1]$:}
+  By the same interior-resonance cancellation, all non-resonant ($k \neq -m/2$) terms on the right-hand side of \eqref{eq:global-energy-id} are $O_{\ell, M}(s_j) \to 0$.
+  For each resonant term $k = -m/2$ ($m \neq 0$ even), $m\omega_{-m/2,m} = |m|\,|\omega_{-m/2,m}| > 0$ everywhere on $\Omega$, so Lemma~\ref{lem:complex-algebra}(b) dominates the complex multiplier by the exact real-axis multiplier $\frac{|m|\,|\omega_{-m/2,m}|}{\omega_{-m/2,m}^2 + \alpha_j^2}$ with zero sector loss.
+  Keeping the $(k, m) = (0, 0)$ term of the positive $W$-sum on the left-hand side of \eqref{eq:global-energy-id} gives exact $N_\ell[f_j] - P_{s_j}[f_j] + p_{\ell,0} H_{s_j}[f_j]$.
+  Passing to $j \to \infty$ (using weak lower semicontinuity $N_\ell[f] \le 1$, compactness of $P, H, S$ on $\mathcal{H}_\ell$, and $\alpha_j \ge e^{-d/s_j}$):
+  \begin{equation*}
+    1 - P[f] + p_{\ell, 0} H[f]
+    \le (e^d - 1)(1 - p_{\ell, 0}) S[f]
+    \le (e^d - 1)\Lambda_\ell \bigl(N_\ell[f] - P[f] + p_{\ell, 0} H[f]\bigr).
+  \end{equation*}
+  Since $1 - P[f] + p_{\ell,0} H[f] \ge N_\ell[f] - P[f] + p_{\ell,0} H[f]$, $f = 0$ gives $1 \le 0$ (impossible), and $f \neq 0$ gives $1 \le (e^d - 1)\Lambda_\ell \le (e^d - 1)\Lambda_*$, i.e.\ $d \ge c_*$, contradicting $d < c_*$.
+\end{itemize}
+Thus $\limsup_{s\downarrow 0} s\ln\gamma_{\theta_0}(s) \le -c_*$, completing the proof of Theorem~\ref{thm:asymptotics}(a).
+\end{proof}
+
+\subsection{Unconditional Low-Frequency Complex Exclusion in \texorpdfstring{$\ell = 2$}{l = 2}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotics}(b)]
+Set $d_0 := \inf_{s \in [0, 1/4]} d(s) > 0$, the uniform lower bound on all non-resonant $\ell=2$ frequencies $|\omega_{km}|$ ($m = \pm 2, k \neq -m/2$) from Lemma~\ref{lem:Delta-bounds}.
+Let $\lambda = \alpha + i\beta$ satisfy $\alpha > 0$ and $e^{-d/s} \le R := |\lambda| \le d_0/\sqrt{2}$ with arbitrary $\arg\lambda \in (-\pi/2, \pi/2)$, and set $c := \alpha^2 - \beta^2 \in [-R^2, R^2]$.
+Suppose $K_{s,2}(\lambda) f = f$ with $N_2[f] = 1$; if $\beta = 0$ the exclusion is already proved by Theorem~\ref{thm:asymptotics}(a), so assume $\beta \neq 0$.
+Taking the real part ($\mathrm{RE}$) and $(2\alpha\beta)^{-1}$ times the imaginary part ($\mathrm{IM}'$) of $\langle f, (I - K_{s,2}(\lambda)) f\rangle = 0$ from \eqref{eq:KW}--\eqref{eq:KB} yields
+\begin{align}
+  \mathrm{RE}:&\quad N_2[f] - P_s[f] + 2\pi\sum_{k,m} p_{2,m}\iint L T W\,\frac{R^4 + c\omega_{km}^2}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L \nonumber\\
+  &\qquad = 2\pi\sum_{k,m} p_{2,m}\iint L T |\partial_L f_0|\,\frac{m\omega_{km}(\omega_{km}^2 + c)}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L, \label{eq:RE} \\
+  \mathrm{IM}':&\quad 2\pi\sum_{k,m} p_{2,m}\iint L T W\,\frac{\omega_{km}^2}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L \nonumber\\
+  &\qquad = -2\pi\sum_{k,m} p_{2,m}\iint L T |\partial_L f_0|\,\frac{m\omega_{km}}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L. \label{eq:IM}
+\end{align}
+Forming the exact linear combination $\mathrm{RE} - c\,\mathrm{IM}'$ cancels $c\omega_{km}^2$ in the $W$-sum:
+\begin{multline}\label{eq:RE-minus-cIM}
+  N_2[f] - P_s[f] + 2\pi\sum_{k,m} p_{2,m}\iint L T W\,\frac{R^4}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L \\
+  = 2\pi\sum_{k,m} p_{2,m}\iint L T |\partial_L f_0|\,\frac{m\omega_{km}(\omega_{km}^2 + 2c)}{\omega_{km}^4 + 2c\omega_{km}^2 + R^4}|a_{k,m}[f]|^2\dd E\dd L.
+\end{multline}
+On the left-hand side of \eqref{eq:RE-minus-cIM}, every $W$-term is nonnegative, and the $(k,m) = (0,0)$ term has multiplier $R^4/R^4 = 1$, contributing exact $\frac{1}{4} H_s[f]$.
+On the right-hand side:
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+  \item For every non-resonant harmonic ($k \neq -m/2$), $|\omega_{km}| \ge d_0 \ge \sqrt{2}\,R$, so $\omega_{km}^4 + 2c\omega_{km}^2 + R^4 \ge (\omega_{km}^2 - R^2)^2 \ge \frac{1}{4}\omega_{km}^4$ and $|\omega_{km}^2 + 2c| \le 2\omega_{km}^2$; hence the multiplier is bounded in modulus by $16/|\omega_{km}| \le 16/d_0$ uniformly in $c \in [-R^2, R^2]$, so by Parseval's identity all non-resonant terms sum to $O(s) \to 0$.
+  \item For the resonant pair $(k, m) = (-1, 2)$ and $(1, -2)$, $m\omega_{km} = 2|\omega_{-1,2}| > 0$. Setting $X := \omega_{-1,2}^2 \ge 0$, the exact derivative (verified over $\mathbb{Q}$ in Check~5 of \texttt{check.py})
+  \begin{equation}\label{eq:dc-monotone}
+    \frac{\partial}{\partial c}\!\left(\frac{X + 2c}{X^2 + 2c X + R^4}\right)
+    = \frac{2(X^2 + 2c X + R^4) - (X + 2c)(2X)}{(X^2 + 2c X + R^4)^2}
+    = \frac{2 R^4}{(X^2 + 2c X + R^4)^2} > 0
+  \end{equation}
+  shows that the resonant multiplier is strictly increasing in $c \in [-R^2, R^2]$, and hence bounded above by its value at $c = +R^2$:
+  \begin{equation*}
+    \frac{\omega_{-1,2}(\omega_{-1,2}^2 + 2c)}{\omega_{-1,2}^4 + 2c\omega_{-1,2}^2 + R^4}
+    \le \frac{\omega_{-1,2}(\omega_{-1,2}^2 + 2R^2)}{(\omega_{-1,2}^2 + R^2)^2}
+    = \frac{\omega_{-1,2}}{\omega_{-1,2}^2 + R^2} + \frac{R^2\,\omega_{-1,2}}{(\omega_{-1,2}^2 + R^2)^2}.
+  \end{equation*}
+  Integrating the extra term against $s L^{-s}\dd L$ via $x = \alpha_2 L/R$ gives $O(s R^{-s})\int_0^\infty \frac{x}{(1+x^2)^2}\dd x = O(s e^d) \to 0$ as $s \downarrow 0$.
+\end{enumerate}
+Passing to the limit $s \downarrow 0$ along any hypothetical sequence of complex modes in \eqref{eq:low-freq-excl} yields
+\begin{equation*}
+  1 - P[f] + \frac{1}{4} H[f] \le (e^d - 1)\cdot\frac{3}{4} S[f] \le (e^d - 1)\Lambda_2\bigl(N_2[f] - P[f] + \tfrac{1}{4} H[f]\bigr),
+\end{equation*}
+contradicting $d < c_* = \ln(1 + 1/\Lambda_2)$.
+\end{proof}
+
+% ==============================================================================
+\section{Computer-Assisted Proofs of Theorem~\ref{thm:finite-s} and Theorem~\ref{thm:asymptotics}(c)}
+\label{sec:cap}
+% ==============================================================================
+
+All computer-assisted inequalities in Theorems~\ref{thm:finite-s} and~\ref{thm:asymptotics}(c) are executed by the standalone, zero-dependency Python~3 verification script \texttt{check.py} using strictly outward-rounded IEEE-754 binary64 interval arithmetic (\texttt{math.nextafter}) with pure-Taylor certified $\exp, \ln, \sin, \cos$ (zero reliance on platform \texttt{libm} transcendentals) and 34-digit directed-rounding \texttt{Decimal} arithmetic for $\pi$, $\ln 2$, $C(s)$, $c_B(s)$, and Stirling enclosures of $\Gamma$.
+Explicit sequential IEEE-754 loops avoid Python version-dependent float summation differences, and independent runs on both CPython~3.9 and CPython~3.12+ produce byte-identical output \texttt{checks.txt}.
+
+\subsection{Check 1: Validated 2D Lohner QR Taylor-5/2 ODE Enclosures}
+
+For each $s \in \{0, 2/3, 1/3, 0.15, 0.10, 0.05\}$, \texttt{check.py} initializes $(\Psi_s(r_0), M_s(r_0))$ at $r_0 = 0.02$ via the exact convexity enclosure \eqref{eq:near-zero-bounds} (machine-checking $a_2 r_0^{2-s} < a_1$), then integrates the 2D first-order system
+\begin{equation*}
+  \Psi_s'(r) = -\frac{M_s(r)}{r^2},
+  \qquad M_s'(r) = r^{2-s}\Psi_s(r)^p
+\end{equation*}
+using a validated Taylor method (order $5$ for $\Psi_s \ge 0.05$, order $2$ near the vacuum boundary $\Psi_s < 0.05$) with 2D Lohner QR wrapping control \cite{Lohner1987} and exact Picard a priori boxes $([\psi_k^{\mathrm{lo}} - \Delta\Psi_{\max}, \psi_k^{\mathrm{hi}}], [M_k^{\mathrm{lo}}, M_k^{\mathrm{hi}} + \Delta M_{\max}])$.
+When $\Psi$ approaches $0$, the monotonicity $\Psi_s' = -M_s/r^2$ and $M_s' \ge 0$ enclose the first zero $R_s$ and total mass $M_s(R_s)$ to width $\le 10^{-3}$ (Table~\ref{tab:finite-s}), and simultaneously bound $M_\nu(s) = \sup(r^2\nu_s)$, $\sup(r^2\beta_s)$, and the elementary ceiling $\lambda_+^{\mathrm{elem}}(s)$ of \eqref{eq:lam-up-elem}.
+
+\subsection{Check 2: Uniqueness of \texorpdfstring{$\ell = 2$}{l = 2} via the Hilbert--Schmidt Trace Bound}
+
+For every even $\ell \ge 4$, since $H[f] \ge 0$ and $P[f] \le \frac{M_P}{\ell(\ell+1)} N_\ell[f]$ with $M_P = \sup(r^2\nu_0) \le 4.470631$:
+\begin{equation}\label{eq:lam-ell-trace}
+  \Lambda_\ell \le \frac{1 - p_{\ell, 0}}{1 - \frac{M_P}{\ell(\ell+1)}}\,\|N_\ell^{-1/2} S N_\ell^{-1/2}\|
+  \le \frac{1 - p_{\ell, 0}}{1 - \frac{M_P}{\ell(\ell+1)}}\,\Tr\bigl(N_\ell^{-1/2} S N_\ell^{-1/2}\bigr).
+\end{equation}
+The Green's function of $N_\ell$ is $G_\ell(r, r') = \frac{1}{2\ell+1}\frac{r_<^\ell}{r_>^{\ell+1}}$.
+Writing $I_f(A) = \int_0^A \phi_A(r) f(r)\dd r$ with $\phi_A(r) = [2(\Psi_0(r) - \Psi_0(A))]^{-1/2}$ and substituting $r = A\sin u$, $r' = A\sin v$ gives the exact trace
+\begin{multline*}
+  \Tr\bigl(N_\ell^{-1/2} S N_\ell^{-1/2}\bigr)
+  = \frac{8\pi C(0)}{2\ell+1}\int_0^{R_0} \frac{\Psi_0(A) a_0(A)}{c_0(A)} \\
+  \times \left(\int_0^{\pi/2}\int_0^u \frac{(\sin v)^\ell}{(\sin u)^{\ell+1}}\,\frac{\dd v\dd u}{\sqrt{Q_A(\sin^2 v) Q_A(\sin^2 u)}}\right)\dd A.
+\end{multline*}
+For $\ell \ge 6$, $G_\ell(r, r') \le \frac{9}{2\ell+1} G_4(r, r') \le \frac{9}{13} G_4(r, r')$ pointwise and $1 - p_{\ell,0} \le 1$, so $\Tr(N_\ell^{-1/2} S N_\ell^{-1/2})$ is bounded above by $\frac{9}{13}\Tr(N_4^{-1/2} S N_4^{-1/2})$.
+Using the exact monotonicity of $Q_A(y)$ and $R(A,y)$ (Proposition~\ref{prop:R-mon}) to enclose $c_0(A)$ on $240$ panels (with $8$-substep validated integration of \eqref{eq:neg-hprime}), Check~2 certifies
+\begin{equation*}
+  \Tr\bigl(N_4^{-1/2} S N_4^{-1/2}\bigr) \le 3.426825,
+  \qquad \Lambda_4 \le 3.792720,
+  \qquad \Lambda_{\ge 6} \le 2.655028.
+\end{equation*}
+
+\subsection{Check 3: Two-Sided Enclosures of \texorpdfstring{$\Lambda_2, c_*, \Lambda_2^{\mathrm{slow}}, c_*^{\mathrm{slow}}$}{Lambda2, c*, Lambda2-slow, c*-slow} via Ground-State Factorization, Rank-1 \texorpdfstring{$H$}{H}, and a Self-Contained 1D Hardy Inequality}
+
+We obtain tight certified lower and upper bounds on both $\Lambda_2$ and $\Lambda_2^{\mathrm{slow}}$ using an explicit positive trial potential $u = N_2^{-1}(\Psi_0^{3/2} \tilde q) \in \mathcal{H}_2$, where $\tilde q(r)$ is a degree-$10$ rational polynomial approximating the ground-state eigenfunction ($\tilde q_{\mathrm{full}}$ for $\Lambda_2$ and $\tilde q_{\mathrm{slow}}$ for $\Lambda_2^{\mathrm{slow}}$), evaluated via exact Picard integration
+\begin{equation*}
+  u(r) = \frac{1}{5}\left(r^{-3}\int_0^r t^2 \Psi_0(t)^{3/2}\tilde q(t)\dd t + r^2\int_r^{R_0} t^{-3}\Psi_0(t)^{3/2}\tilde q(t)\dd t\right) > 0.
+\end{equation*}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+  \item \textbf{Certified lower bounds (Rayleigh quotient on $u$).}
+  Because $N_2[u] = \int_0^{R_0} u\Psi_0^{3/2}\tilde q\dd r$, evaluating $S[u]$ via \eqref{eq:S-form}, $(N_2 - P)[u]$ via zero-wrapping concave-quadratic bounds on $\tilde q u - \frac{5}{2}r^2 u^2$, and $H[u]$ via \eqref{eq:H-form} (using exact linear-fractional zero-wrapping orbit averages $\bar u(A, h)$) certifies
+  \begin{equation*}
+    \Lambda_2^{\mathrm{slow}} \ge \frac{\frac{3}{4} S[u_{\mathrm{slow}}]}{N_2[u_{\mathrm{slow}}]} \ge 3.477095,
+    \qquad
+    \Lambda_2 \ge \frac{\frac{3}{4} S[u_{\mathrm{full}}]}{(N_2 - P + \frac{1}{4}H)[u_{\mathrm{full}}]} \ge 4.129276.
+  \end{equation*}
+
+  \item \textbf{Certified upper bound on $\Lambda_2^{\mathrm{slow}}$ (Collatz--Wielandt).}
+  Because $S$ has a strictly positive kernel and $u_{\mathrm{slow}} > 0$ satisfies $N_2 u_{\mathrm{slow}} = \Psi_0^{3/2}\tilde q_{\mathrm{slow}} > 0$, for every $f \in \mathcal{H}_2$ the Cauchy--Schwarz inequality $S[f] = \langle f, S f\rangle \le \int_0^{R_0} \frac{(S u_{\mathrm{slow}})(r)}{u_{\mathrm{slow}}(r)} |f(r)|^2\dd r$ combined with the ground-state identity $N_2[f] = \int_0^\infty r^2 u^2 |(f/u)'|^2\dd r + \int_0^{R_0} \frac{(N_2 u)(r)}{u(r)}|f(r)|^2\dd r \ge \int_0^{R_0} \frac{\Psi_0^{3/2}\tilde q_{\mathrm{slow}}}{u_{\mathrm{slow}}}|f|^2\dd r$ yields
+  \begin{equation*}
+    \Lambda_2^{\mathrm{slow}} \le \sup_{r \in (0, R_0)} \frac{\frac{3}{4}(S u_{\mathrm{slow}})(r)}{\Psi_0(r)^{3/2}\tilde q_{\mathrm{slow}}(r)} \le 4.025128.
+  \end{equation*}
+
+  \item \textbf{Certified upper bound on $\Lambda_2$ (Ground-state factorization + Rank-1 $H$ + 1D Hardy).}
+  For the full operator $N_2 - P + \frac{1}{4}H$, notice that $H$ is a nonnegative integral operator with positive kernel, so $H[f] \ge \frac{\langle f, H u\rangle^2}{\langle u, H u\rangle}$ is non-local.
+  Write $f = u\phi$ with $\phi \in H^1_{\mathrm{loc}}(0, \infty)$ and $u = u_{\mathrm{full}} > 0$.
+  By the ground-state identity for $N_2 - P$ and the exact positivity of $H$:
+  \begin{align}
+    \bigl(N_2 - P + \tfrac{1}{4} H\bigr)[u\phi]
+    &= \int_0^\infty r^2 u(r)^2 |\phi'(r)|^2\dd r
+      + \int_0^{R_0} u(r)\bigl((N_2 - P + \tfrac{1}{4} H) u\bigr)(r)\,|\phi(r)|^2\dd r \nonumber \\
+    &\quad - \frac{1}{4}\left(\int_0^{R_0} u(r)(H u)(r)|\phi(r)|^2\dd r - H[u\phi]\right). \label{eq:gs-H-split}
+  \end{align}
+  Because $H[u\phi] = \frac{1}{4\pi}\iint_{\Omega_0} W_0 |\overline{u\phi}|^2\dd x\dd v \ge 0$, replacing $\phi$ by $\psi := \phi - c$ for any constant $c \in \R$ leaves both $\phi' = \psi'$ and $D[\phi] := \frac{1}{4}\bigl(\int_0^{R_0} u(Hu)|\phi|^2\dd r - H[u\phi]\bigr)$ invariant, because the linear and constant terms in $c$ cancel identically:
+  \begin{equation*}
+  \begin{aligned}
+    D[\phi] = D[\psi]
+    &= \frac{1}{4}\left(\int_0^{R_0} u(Hu)|\psi|^2\dd r - H[u\psi]\right)
+    \le \int_0^{R_0} w_H(r)\,|\psi(r)|^2\dd r, \\
+    w_H(r) &:= \frac{1}{4}\,u(r)(Hu)(r) \ge 0.
+  \end{aligned}
+  \end{equation*}
+  Fix a split point $r_* \in (0, R_0)$ and choose $c := \phi(r_*)$, so $\psi(r_*) = 0$.
+  If the 1D Hardy inequality
+  \begin{equation}\label{eq:hardy-1d}
+    \int_0^{R_0} w_H(r)\,|\psi(r)|^2\dd r \le \int_0^{R_0} r^2 u(r)^2 |\psi'(r)|^2\dd r
+    \qquad \forall\,\psi \text{ with } \psi(r_*) = 0
+  \end{equation}
+  holds, then the kinetic term $\int_0^\infty r^2 u^2 |\phi'|^2\dd r$ in \eqref{eq:gs-H-split} completely absorbs $D[\phi]$, yielding
+  \begin{equation*}
+    \bigl(N_2 - P + \tfrac{1}{4} H\bigr)[f] \ge \int_0^{R_0} \frac{\bigl((N_2 - P + \frac{1}{4} H) u\bigr)(r)}{u(r)}\,|f(r)|^2\dd r,
+  \end{equation*}
+  and hence by Cauchy--Schwarz on $S[f]$:
+  \begin{equation}\label{eq:CW-full}
+    \Lambda_2 \le \sup_{r \in (0, R_0)} \frac{\frac{3}{4}(S u)(r)/\Psi_0(r)^{3/2}}{\tilde q_{\mathrm{full}}(r) - \frac{5}{2}r^2 u(r) + \frac{1}{4}(H u)(r)/\Psi_0(r)^{3/2}}.
+  \end{equation}
+\end{enumerate}
+
+To make \eqref{eq:hardy-1d} completely self-contained, we record the 5-line proof of Muckenhoupt's factor-$4$ Hardy inequality \cite{Muckenhoupt1972}:
+
+\begin{lemma}[Self-Contained Factor-$4$ 1D Hardy Inequality]\label{lem:hardy}
+Let $w \ge 0$ and $p > 0$ on $(a, b)$ with $B := \sup_{x \in (a,b)} \bigl(\int_a^x w(r)\dd r\bigr)\bigl(\int_x^b \frac{\dd r}{p(r)}\bigr) < \infty$.
+Then for every locally absolutely continuous $\psi$ on $(a, b)$ with $\psi(b) = 0$,
+\begin{equation*}
+  \int_a^b w(x)|\psi(x)|^2\dd x \le 4B \int_a^b p(r)|\psi'(r)|^2\dd r.
+\end{equation*}
+(Symmetrically, if $\psi(a) = 0$, the same bound holds with $B_{\mathrm{right}} := \sup_{x\in(a,b)} \bigl(\int_x^b w(r)\dd r\bigr)\bigl(\int_a^x \frac{\dd r}{p(r)}\bigr)$.)
+\end{lemma}
+
+\begin{proof}
+Set $g(x) := \bigl(\int_x^b \frac{\dd r}{p(r)}\bigr)^{1/2}$ and $W(r) := \int_a^r w(x)\dd x \le B/g(r)^2$.
+Since $\frac{\dd}{\dd r}(-2g(r)) = \frac{1}{p(r) g(r)}$, Cauchy--Schwarz gives $|\psi(x)|^2 \le \bigl(\int_x^b p g |\psi'|^2\dd r\bigr)\bigl(\int_x^b \frac{\dd r}{p g}\bigr) = 2 g(x)\int_x^b p g |\psi'|^2\dd r$.
+Multiplying by $w(x)$, integrating over $x \in (a,b)$, and applying Tonelli's theorem yields
+\begin{equation*}
+  \int_a^b w(x)|\psi(x)|^2\dd x \le 2\int_a^b p(r) g(r)|\psi'(r)|^2 \left(\int_a^r w(x) g(x)\dd x\right)\dd r.
+\end{equation*}
+Integrating by parts on $[a, r]$ (using $g'(x) < 0$ and $W(x) \le B/g(x)^2$) gives
+\begin{align*}
+  \int_a^r w(x) g(x)\dd x
+  &= W(r) g(r) + \int_a^r W(x)(-g'(x))\dd x \\
+  &\le \frac{B}{g(r)} + B\int_a^r \frac{-g'(x)}{g(x)^2}\dd x
+  = \frac{2B}{g(r)} - \frac{B}{g(a)} \le \frac{2B}{g(r)}.
+\end{align*}
+Substituting this back into the Tonelli bound yields $\int_a^b w|\psi|^2\dd x \le 4B\int_a^b p|\psi'|^2\dd r$.
+\end{proof}
+
+Applying Lemma~\ref{lem:hardy} on $(0, r_*)$ and $(r_*, R_0)$ with $p(r) = r^2 u(r)^2$ at $r_* = 1.7293$, Check~3 of \texttt{check.py} certifies $4 B_{\mathrm{left}} \le 0.459614 < 1$ and $4 B_{\mathrm{right}} \le 0.552474 < 1$, establishing \eqref{eq:hardy-1d} and yielding via \eqref{eq:CW-full} all enclosures in \eqref{eq:lam2}--\eqref{eq:lam2-slow}, strict uniqueness $\Lambda_2 \ge 4.129276 > 3.792720 \ge \Lambda_4 > 2.655028 \ge \Lambda_{\ge 6}$, and strict slow-mode separation $c_*^{\mathrm{slow}} \ge 0.221894 > 0.216862 \ge c_*$ (at least $+2.32\%$).
+
+\subsection{Check 4: Zero-Parseval Analytical-\texorpdfstring{$h$}{h} Certification of Finite-\texorpdfstring{$s$}{s} Modes}
+
+For each $s \in \{2/3, 1/3, 0.15, 0.10, 0.05\}$, Check~4 certifies a real $\ell=2$ growing mode $\lambda_*(s) \in (\lambda_-, \lambda_+^{\mathrm{elem}}(s))$ using the explicit test potential $f(r) = (1 - r/4)^2 \mathbf{1}_{[0,4]}(r) \in \mathcal{H}_2$ (exact energy $N_2[f] = \frac{16}{3}$, verified over $\mathbb{Q}$ in Check~5):
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+  \item \textbf{Certified universal frequency gap $d_{\mathrm{rig}}(s)$ and global negative bound:}
+  By Proposition~\ref{prop:dDelta-dA}, $\Delta_s(A, h) \le \Delta_s(A_{\max}(h), h)$ on all bound orbits.
+  Enclosing the 1D curve $h \mapsto \Delta_s(A_{\max}(h), h)$ across $35$ dyadic $h$-panels (using Lemma~\ref{lem:phi-prime} on $j=0$ and exact $\widetilde G_A$ enclosures on $j \ge 1$) certifies $\Delta_{\max}(s) < 2\pi$ and $d_{\mathrm{rig}}(s) = 2(2\pi - \Delta_{\max}(s))/T_{\max}(s) > 0$, which via \eqref{eq:KB-neg-bound} bounds all negative $B$-terms globally by $K_{s,2}^{B,-}[f] \le \frac{3}{2 d_{\mathrm{rig}}(s)}\int_0^4 r^2\beta_s(r) f(r)^2\dd r$.
+
+  \item \textbf{Uniform-in-$h$ resonant strip and analytical $h$-integration:}
+  On the strip $(A, h) \in [0.15, 4.2] \times (0, 5\times 10^{-4}]$, Proposition~\ref{prop:dDelta-dA} and Lemma~\ref{lem:phi-prime} yield the uniform-in-$h$ enclosure $\omega_{-1,2}(A, h)/h \in [\kappa_-(A), \kappa_+(A)]$ on $40$ $A$-panels (with an analytical pericenter tail bound on $[0, \alpha_*]$), and enclose $a_{-1,2}[f](A, h)$ from below with exact azimuthal phase bounds.
+  Because $u \mapsto \frac{2u}{\lambda^2+u^2}$ attains its minimum on $[\kappa_- h, \kappa_+ h]$ at $\kappa_- h$ for $h \le \lambda/\sqrt{\kappa_-\kappa_+}$ and at $\kappa_+ h$ for $h \ge \lambda/\sqrt{\kappa_-\kappa_+}$, integrating over $h \in (0, h_{\max}]$ analytically in closed form gives a strictly positive lower bound $K_{\mathrm{pos}}(\lambda_-)$ on the resonant contribution.
+
+  \item \textbf{Certification:}
+  For all five models, Check~4 certifies $(K_{\mathrm{pos}}(\lambda_-) - K_{s,2}^{B,-}[f]) / N_2[f] > 1$ (Table~\ref{tab:finite-s}), proving $\langle f, K_{s,2}(\lambda_-) f\rangle > N_2[f]$ and hence the existence of an $\ell = 2$ growing mode $\lambda_*(s) \in (\lambda_-, \lambda_+^{\mathrm{elem}}(s))$ by Lemma~\ref{lem:ceiling}(b).
+\end{enumerate}
+
+% ==============================================================================
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Antonov1962}
+V.~A. Antonov,
+\emph{Solution of the problem of stability of a stellar system with Emden's density law and a spherical distribution of velocities},
+Vestnik Leningrad. Univ. \textbf{19} (1962), 96--111.
+
+\bibitem{BarnesHutGoodman1986}
+J.~Barnes, P.~Hut, and J.~Goodman,
+\emph{Dynamical instabilities in spherical stellar systems},
+Astrophys. J. \textbf{300} (1986), 112--131.
+
+\bibitem{DoremusFeixBaumann1971}
+J.-P.~Doremus, M.~R. Feix, and G.~Baumann,
+\emph{Stability of encounterless spherical stellar systems},
+Phys. Rev. Lett. \textbf{26} (1971), 725--728.
+
+\bibitem{FridmanPolyachenko1984}
+A.~M. Fridman and V.~L. Polyachenko,
+\emph{Physics of Gravitating Systems}, Vols.~I--II,
+Springer-Verlag, New York, 1984.
+
+\bibitem{HadzicReinSchreckerStraub2025}
+M.~Had\v{z}i\'c, G.~Rein, M.~Schrecker, and C.~Straub,
+\emph{Damping versus oscillations for a gravitational Vlasov--Poisson system},
+Arch. Ration. Mech. Anal. \textbf{249} (2025), no.~4, Art.~45
+(\texttt{arXiv:2301.07662}).
+
+\bibitem{Kalnajs1977}
+A.~J. Kalnajs,
+\emph{Dynamics of flat galaxies. IV. The integral equation for normal modes in matrix form},
+Astrophys. J. \textbf{212} (1977), 637--644.
+
+\bibitem{KandrupSygnet1985}
+H.~E. Kandrup and J.-F.~Sygnet,
+\emph{A simple proof of dynamical stability for a class of spherical clusters},
+Astrophys. J. \textbf{298} (1985), 27--33.
+
+\bibitem{LemouMehatsRaphael2012}
+M.~Lemou, F.~M\'ehats, and P.~Rapha\"el,
+\emph{Orbital stability of spherical galactic models},
+Invent. Math. \textbf{187} (2012), no.~1, 145--194
+(\texttt{arXiv:1007.4095}).
+
+\bibitem{Lohner1987}
+R.~J. Lohner,
+\emph{Enclosing the solutions of ordinary initial and boundary value problems},
+in \emph{Computer Arithmetic: Scientific Computation and Programming Languages}
+(E.~W. Kaucher, U.~W. Kulisch, and Ch.~Ullrich, eds.),
+B.~G. Teubner, Stuttgart, 1987, pp.~255--286.
+
+\bibitem{Muckenhoupt1972}
+B.~Muckenhoupt,
+\emph{Hardy's inequality with weights},
+Studia Math. \textbf{44} (1972), 31--38.
+
+\bibitem{PalmerPapaloizou1987}
+P.~L. Palmer and J.~Papaloizou,
+\emph{Instability in spherical stellar systems},
+Mon. Not. R. Astron. Soc. \textbf{224} (1987), 1043--1053.
+
+\bibitem{PolyachenkoPolyachenkoShukhman2011}
+E.~V. Polyachenko, V.~L. Polyachenko, and I.~G. Shukhman,
+\emph{Notes on the stability threshold for radially anisotropic polytropes},
+Mon. Not. R. Astron. Soc. \textbf{416} (2011), no.~3, 1836--1843
+(\texttt{arXiv:1104.0741}).
+
+\bibitem{PolyachenkoShukhman2015}
+E.~V. Polyachenko and I.~G. Shukhman,
+\emph{On the nature of the radial orbit instability in spherically symmetric collisionless stellar systems},
+Mon. Not. R. Astron. Soc. \textbf{451} (2015), no.~1, 601--610
+(\texttt{arXiv:1504.03513}).
+
+\bibitem{Rein2023}
+G.~Rein,
+\emph{Stability and instability results for equilibria of a (relativistic) self-gravitating collisionless gas---a review},
+Class. Quantum Grav. \textbf{40} (2023), no.~19, 193001
+(\texttt{arXiv:2305.02098}).
+
+\end{thebibliography}
+
+\end{document}

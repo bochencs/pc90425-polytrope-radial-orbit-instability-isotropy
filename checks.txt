@@ -1,0 +1,40 @@
+=== CHECK 1: Validated 2D Lohner QR ODE Enclosures ===
+  s=0   : R_s in [5.355192375, 5.355355771] (w=1.63e-04), M in [2.18718810, 2.18721142], max(r^2 nu)<=4.470631
+  s=2/3 : R_s in [7.487914649, 7.488845709] (w=9.31e-04), M in [1.73305804, 1.73308807], max(r^2 nu)<=2.522414, lam_+^elem <= 0.431819
+  s=1/3 : R_s in [6.174631960, 6.174946972] (w=3.15e-04), M in [1.98760119, 1.98762452], max(r^2 nu)<=3.430433, lam_+^elem <= 0.182079
+  s=0.15: R_s in [5.683328213, 5.683523033] (w=1.95e-04), M in [2.10302074, 2.10304064], max(r^2 nu)<=3.985655, lam_+^elem <= 0.095292
+  s=0.10: R_s in [5.567629995, 5.567802705] (w=1.73e-04), M in [2.13202341, 2.13204244], max(r^2 nu)<=4.144569, lam_+^elem <= 0.067933
+  s=0.05: R_s in [5.458443077, 5.458596795] (w=1.54e-04), M in [2.16006436, 2.16008256], max(r^2 nu)<=4.305941, lam_+^elem <= 0.036761
+
+=== CHECK 2: Uniqueness of ell = 2 (Tr(N_4^{-1/2} S N_4^{-1/2})) ===
+  c_0([0, R0/240]) = [0.1700217647, 0.1717518089], c_0([239/240 R0, R0]) = [0.3022762779, 0.3203977738]
+  Rigorous M_P <= 4.470631
+  Rigorous Tr(N_4^(-1/2) S N_4^(-1/2)) <= 3.426825
+  Rigorous Lambda_4 <= 3.792720, Lambda_{>=6} <= 2.655028
+
+=== CHECK 3: Certified Two-Sided Enclosures of Lambda_2, c_*, and Slow-Mode Comparison ===
+  [3A Slow-Mode (no P, H)]
+    ==> CERTIFIED ENCLOSURE: Lambda_2^slow in [3.477095, 4.025128]
+    ==> CERTIFIED ENCLOSURE: c_*^slow      in [0.221894, 0.252777]
+  [3B Full Lambda_2 (Ground-State Rayleigh Lower + Collatz-Wielandt / Rank-1 H / 1D Hardy Upper)]
+    1D Hardy at r_*=1.7293: 4*B_left <= 0.459614 < 1, 4*B_right <= 0.552474 < 1  (PASS)
+    ==> CERTIFIED ENCLOSURE: Lambda_2 in [4.129276, 5.870663]
+    ==> CERTIFIED ENCLOSURE: c_*      in [0.157293, 0.216862]
+    ==> UNIQUENESS CERTIFIED: Lambda_2 >= 4.129276 > 3.792720 >= Lambda_4 > 2.655028 >= Lambda_{>=6}
+    ==> SLOW-MODE SEPARATION: c_*^slow >= 0.221894 > 0.216862 >= c_* (exceeds by >= 2.32%)
+
+=== CHECK 4: Certified Explicit ell = 2 Growing Modes (s = 2/3, 1/3, 0.15, 0.10, 0.05) ===
+  s=2/3  [Model B (s=2/3)         ]: lam_* in (1.000e-05, 0.431819) | ratio>=45.9166 (pos/N2>=96.617, gneg/N2<=50.700, Dmax<=5.9011, d_rig>=0.00781) PASS
+  s=1/3  [Model C (s=1/3)         ]: lam_* in (1.000e-06, 0.182079) | ratio>=4.6375 (pos/N2>=10.456, gneg/N2<=5.819, Dmax<=5.6700, d_rig>=0.01793) PASS
+  s=0.15 [Weak anisotropy (s=0.15)]: lam_* in (1.000e-08, 0.095292) | ratio>=1.8739 (pos/N2>=3.415, gneg/N2<=1.541, Dmax<=5.5569, d_rig>=0.02474) PASS
+  s=0.10 [Deep weak (s=0.10)      ]: lam_* in (1.000e-10, 0.067933) | ratio>=1.8085 (pos/N2>=2.712, gneg/N2<=0.904, Dmax<=5.5246, d_rig>=0.02684) PASS
+  s=0.05 [Ultra-weak (s=0.05)     ]: lam_* in (1.000e-18, 0.036761) | ratio>=2.5792 (pos/N2>=2.982, gneg/N2<=0.403, Dmax<=5.4981, d_rig>=0.02880) PASS
+
+=== CHECK 5: Exact Rational and Algebraic Identity Verification ===
+  [OK] Sectoral denominator identity verified exactly over Q.
+  [OK] Low-frequency complex multiplier monotonicity identity verified exactly over Q.
+  [OK] Exact test-function energy N_2[(1 - r/r_b)^2] = (4/3)*r_b verified over Q.
+  [OK] Legendre weights p_{2,0}=1/4, p_{2,+-2}=3/8, p_{4,0}=9/64, p_{6,0}=25/256 verified over Q.
+  [OK] Origin precession slope c_0(0) = sqrt(3)*pi/32 = [0.1700436904, 0.1700436904] inside c_0([0, R0/240]).
+
+ALL 5 RIGOROUS VERIFICATION CHECKS PASSED.
